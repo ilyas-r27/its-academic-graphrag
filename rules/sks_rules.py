@@ -2,8 +2,9 @@
 
 Deterministic rules (batas SKS, syarat evaluasi studi, dst.) are answered here, not by the LLM.
 
-WARNING: the thresholds below are EXAMPLE values from the course slides (ppt 01).
-Replace them with the actual numbers from the Peraturan Akademik 2025 and cite the pasal.
+Thresholds verified against the scanned PDF (page 34-35) of Peraturan Rektor ITS No. 33/2025,
+Pasal 51 ayat (2): Program Sarjana dan Sarjana Terapan, semester III dan seterusnya.
+Semester I and II are capped at 20 sks by Pasal 51 ayat (1) (not modelled here yet).
 
 Usage:
     python -m rules.sks_rules 3.2
@@ -13,7 +14,7 @@ import argparse
 
 from z3 import And, Implies, Int, Real, Solver, sat
 
-SOURCE = "TODO: Pasal ... Peraturan Rektor No. 33 Tahun 2025"
+SOURCE = "Pasal 51 ayat (2) Peraturan Rektor ITS No. 33 Tahun 2025"
 
 # (lower bound inclusive, upper bound exclusive, max SKS)
 SKS_RULES = [

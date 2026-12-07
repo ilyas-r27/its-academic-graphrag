@@ -58,6 +58,8 @@ Unduh PDF peraturan ke `data/raw/`, misalnya:
 
 ```bash
 # 1. parse PDF -> data/processed/PR33-2025.json (cek hasilnya dengan membuka PDF!)
+#    PDF-nya hasil scan (OCR). Typo dan tabel diperbaiki lewat data/corrections/PR33-2025.json,
+#    yang otomatis diterapkan setiap parse. Jangan edit JSON di data/processed langsung.
 python -m kg.parse_pdf data/raw/PR33-2025.pdf --doc-id PR33-2025 --tahun 2025 \
     --judul "Peraturan Rektor ITS No. 33 Tahun 2025 tentang Peraturan Akademik"
 
