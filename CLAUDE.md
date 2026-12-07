@@ -31,6 +31,8 @@ python -m rules.sks_rules 3.2
 - `kg/retrieve.py`: retrieval modes and `answer()`. The CLI, eval and future API must all go through `answer()`.
 - `kg/cypher/schema.cypher`: constraints and indexes, applied by `load_graph`.
 - `docs/schema.md`: human-readable graph schema.
+- `docs/api.md`: FastAPI contract between backend (`api/`) and frontend (`frontend/`). Change it in the same PR as the code.
+- `docs/tugas-app.md`: task brief for the Retrieval & App member.
 - `data/corrections/<doc-id>.json`: manual OCR corrections, applied by `parse_pdf` on every run. The source PDFs are scans, so never edit `data/processed/*.json` by hand; add a correction instead. Retyped `isi` must be checked against the PDF page image, keeping typos that exist in the original.
 
 ## Graph schema
