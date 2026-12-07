@@ -92,20 +92,46 @@ def hybrid_search(
     return _dedupe(seeds + extra)
 
 
-def text2cypher(question: str) -> dict:
-    prompt = (
-        f"Graph schema:\n{GRAPH_SCHEMA}\n\n"
-        f"Write ONE read-only Cypher query that answers: {question}\n"
-        "Return pasal text (isi) and nomor when relevant. Output only the query, no explanation."
-    )
-    cypher = llm.chat(prompt).strip()
-    cypher = re.sub(r"^```(?:cypher)?\s*|\s*```$", "", cypher, flags=re.IGNORECASE).strip()
+CYPHER_RULES = """Rules:
+- Output only the query. Start with MATCH, OPTIONAL MATCH, WITH or UNWIND. No comments, no "USING".
+- For a topic question, search the text: WHERE toLower(p.isi) CONTAINS '<keyword>' with 1-2 short
+  Indonesian keywords, and return up to 10 pasal (never LIMIT 1, the first match is often not the answer).
+- Always return p.nomor and p.isi (or a.nomor and a.isi for an ayat).
+- (:Konsep) and [:MENGATUR] may be empty; do not depend on them.
+Examples:
+Q: Apa isi Pasal 33 ayat 4?
+MATCH (a:Ayat {nomor: '4'})-[:BAGIAN_DARI]->(p:Pasal {nomor: '33'}) RETURN p.nomor, a.nomor, a.isi
+Q: Ada berapa pasal di BAB V?
+MATCH (p:Pasal)-[:BAGIAN_DARI]->(:Bab {nomor: 'V'}) RETURN count(p) AS jumlah, collect(p.nomor) AS pasal
+Q: Berapa lama masa studi program magister?
+MATCH (p:Pasal) WHERE toLower(p.isi) CONTAINS 'masa studi' AND toLower(p.isi) CONTAINS 'magister'
+RETURN p.nomor, p.isi LIMIT 10"""
+
+
+def _clean_cypher(text: str) -> str:
+    return re.sub(r"^```(?:cypher)?\s*|\s*```$", "", text.strip(), flags=re.IGNORECASE).strip()
+
+
+def _run_read(cypher: str) -> list[dict]:
     if WRITE_PATTERN.search(cypher):
-        return {"cypher": cypher, "rows": [], "error": "Query ditolak: bukan read-only"}
+        raise PermissionError("Query ditolak: bukan read-only")
+    with get_driver() as driver, driver.session() as s:
+        return s.execute_read(lambda tx: tx.run(cypher).data())
+
+
+def text2cypher(question: str) -> dict:
+    """LLM writes a read-only query; on a syntax/runtime error it gets one retry with the error."""
+    prompt = f"Graph schema:\n{GRAPH_SCHEMA}\n\n{CYPHER_RULES}\n\nWrite ONE read-only Cypher query for: {question}"
+    cypher = _clean_cypher(llm.chat(prompt))
     try:
-        with get_driver() as driver, driver.session() as s:
-            rows = s.execute_read(lambda tx: tx.run(cypher).data())
-        return {"cypher": cypher, "rows": rows[:25], "error": None}
+        return {"cypher": cypher, "rows": _run_read(cypher)[:25], "error": None}
+    except PermissionError as e:
+        return {"cypher": cypher, "rows": [], "error": str(e)}
+    except Exception as e:
+        retry = f"{prompt}\n\nYour previous query:\n{cypher}\nfailed with:\n{str(e)[:300]}\nWrite a corrected query."
+        cypher = _clean_cypher(llm.chat(retry))
+    try:
+        return {"cypher": cypher, "rows": _run_read(cypher)[:25], "error": None}
     except Exception as e:
         return {"cypher": cypher, "rows": [], "error": str(e)}
 

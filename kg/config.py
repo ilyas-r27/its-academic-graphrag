@@ -29,4 +29,10 @@ VECTOR_INDEX = "pasal_embedding"
 def get_driver():
     from neo4j import GraphDatabase
 
-    return GraphDatabase.driver(NEO4J_URI, auth=(NEO4J_USER, NEO4J_PASSWORD))
+    # Hide expected server notices: queryNodes is deprecated on Neo4j 2025+ but kept for Neo4j 5 /
+    # AuraDB compatibility, and MENGATUR does not exist until concepts are loaded.
+    return GraphDatabase.driver(
+        NEO4J_URI,
+        auth=(NEO4J_USER, NEO4J_PASSWORD),
+        notifications_disabled_classifications=["DEPRECATION", "UNRECOGNIZED"],
+    )
