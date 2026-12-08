@@ -25,6 +25,11 @@ EMBED_API_KEY = os.getenv("EMBED_API_KEY", "")
 
 VECTOR_INDEX = "pasal_embedding"
 
+# Frontend origins allowed to call the API (comma separated), e.g. add the Vercel domain on deploy.
+API_CORS_ORIGINS = [
+    o.strip() for o in os.getenv("API_CORS_ORIGINS", "http://localhost:3000").split(",") if o.strip()
+]
+
 
 def get_driver():
     from neo4j import GraphDatabase

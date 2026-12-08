@@ -5,7 +5,7 @@ Kontrak antara backend Python dan frontend Next.js. Kalau format di sini berubah
 - Base URL lokal: `http://localhost:8000`
 - Format: JSON, UTF-8
 - Lokasi kode: `api/main.py` di root repo, dijalankan dengan `uvicorn api.main:app --reload --port 8000`
-- CORS: izinkan `http://localhost:3000` (Next.js dev) dan domain Vercel nanti
+- CORS: origin yang diizinkan diatur lewat `API_CORS_ORIGINS` di `.env` (default `http://localhost:3000`, Next.js dev). Tambahkan domain Vercel saat deploy, dipisah koma.
 - Frontend membaca base URL dari env `NEXT_PUBLIC_API_URL`
 
 Aturan backend:

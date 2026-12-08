@@ -1,0 +1,98 @@
+/* Tokens from the Figma file "RAG peraturan ITS". */
+:root {
+  --navy: #233d80;
+  --navy-deep: #273a80;
+  --blue: #0078c1;
+  --blue-bright: #0f8ad2;
+  --blue-50: #e3f1fa;
+  --blue-200: #b9dcf2;
+  --sky: #86c5e4;
+  --slate-700: #435d74;
+  --slate-500: #7994a9;
+  --slate-400: #869fb1;
+  --slate-300: #a5b7c5;
+  --line: #e1e7ec;
+  --line-strong: #cfd9e0;
+  --surface: #f4f7fa;
+  --field: #f2f5f8;
+  --white: #ffffff;
+  --green: #2bb673;
+  --amber: #e8a200;
+  --red: #d64545;
+  --yellow: #fbe925;
+  --orange: #ffa200;
+
+  --gradient-hero: linear-gradient(138deg, #86c5e4 0%, #0078c1 38%, #273a80 100%);
+  --gradient-brand: linear-gradient(135deg, #0f8ad2 0%, #273a80 100%);
+  --gradient-user: linear-gradient(171.5deg, #0f8ad2 0%, #273a80 100%);
+  --gradient-cta: linear-gradient(180deg, #fbe925 0%, #ffa200 100%);
+
+  --shadow-nav: 0 12px 40px rgba(27, 47, 102, 0.18);
+  --shadow-card: 0 32px 80px rgba(14, 33, 82, 0.35);
+
+  --font: var(--font-work-sans), system-ui, sans-serif;
+  --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font);
+  color: var(--navy);
+  background: var(--surface);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 2px;
+}
+
+p {
+  margin: 0;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

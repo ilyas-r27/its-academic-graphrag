@@ -1,0 +1,412 @@
+.avatar {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--gradient-brand);
+}
+
+/* Header */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 28px;
+  border-bottom: 1px solid var(--line);
+}
+
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.identityInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.botName {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--slate-500);
+  white-space: pre;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.dotIdle {
+  background: var(--slate-300);
+}
+
+.dotWarn {
+  background: var(--amber);
+}
+
+.dotDown {
+  background: var(--red);
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.docChip {
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--blue-50);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--blue);
+  white-space: nowrap;
+}
+
+.ghostButton {
+  padding: 7px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--white);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--slate-700);
+  white-space: nowrap;
+}
+
+.ghostButton:hover:not(:disabled) {
+  border-color: var(--slate-500);
+}
+
+.ghostButton:disabled {
+  opacity: 0.45;
+}
+
+/* Welcome (tampilan awal) */
+.welcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+  padding: 56px 32px 48px;
+  background: var(--surface);
+}
+
+.welcomeIntro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.welcomeTitle {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 800;
+  color: var(--navy);
+}
+
+.welcomeText {
+  max-width: 653px;
+  font-size: 16px;
+  line-height: 25px;
+  color: var(--slate-700);
+}
+
+.starters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 440px));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.starter {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+  padding: 16px 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--white);
+  text-align: left;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.starter:hover {
+  border-color: var(--blue-200);
+  box-shadow: 0 6px 18px rgba(27, 47, 102, 0.08);
+}
+
+.starterTopic {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  color: var(--blue);
+}
+
+.starterQuestion {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  color: var(--navy);
+}
+
+/* Messages (percakapan berjalan) */
+.messages {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 32px;
+  background: var(--surface);
+}
+
+.turn {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.botRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  max-width: 760px;
+}
+
+.botBubble {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 20px;
+  border: 1px solid var(--line);
+  border-radius: 4px 18px 18px 18px;
+  background: var(--white);
+}
+
+.botText {
+  max-width: 600px;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--navy);
+}
+
+.errorBubble {
+  border-color: #f1c7c7;
+}
+
+.errorBubble .botText {
+  color: #9b2c2c;
+}
+
+.typing {
+  display: block;
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.4;
+  }
+}
+
+.userRow {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.userBubble {
+  max-width: min(510px, 85%);
+  padding: 14px 20px;
+  border-radius: 18px 4px 18px 18px;
+  background: var(--gradient-user);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  color: var(--white);
+  overflow-wrap: anywhere;
+}
+
+.pillButton {
+  padding: 6px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--white);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--slate-700);
+}
+
+.suggestions {
+  display: flex;
+  gap: 10px;
+  padding: 18px 28px 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.suggestion {
+  flex-shrink: 0;
+  padding: 8px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--white);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--slate-700);
+  white-space: nowrap;
+}
+
+.suggestion:hover:not(:disabled) {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+
+.suggestion:disabled {
+  opacity: 0.55;
+}
+
+/* Composer */
+.composer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 28px 20px;
+}
+
+.inputBar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 62px;
+  padding: 8px 8px 8px 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--field);
+}
+
+.inputBar:focus-within {
+  border-color: var(--blue-200);
+  background: var(--white);
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  font-size: 16px;
+  color: var(--navy);
+  outline: none;
+}
+
+.input::placeholder {
+  color: var(--slate-400);
+}
+
+.modeSelect {
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--white);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--slate-700);
+}
+
+.send {
+  display: flex;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+}
+
+.send:disabled {
+  opacity: 0.5;
+}
+
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--slate-400);
+  text-align: center;
+}
+
+.notice img {
+  flex-shrink: 0;
+}
+
+@media (max-width: 900px) {
+  .starters {
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+  }
+}
+
+@media (max-width: 640px) {
+  .header {
+    flex-wrap: wrap;
+    padding: 16px;
+  }
+  .botName {
+    font-size: 17px;
+  }
+  .status {
+    white-space: normal;
+  }
+  .docChip {
+    display: none;
+  }
+  .welcome {
+    padding: 32px 16px;
+  }
+  .welcomeTitle {
+    font-size: 24px;
+  }
+  .messages {
+    padding: 20px 12px;
+  }
+  .botRow > .avatar {
+    display: none;
+  }
+  .suggestions {
+    padding: 14px 16px 4px;
+  }
+  .composer {
+    padding: 12px 12px 16px;
+  }
+  .inputBar {
+    padding-left: 14px;
+  }
+}
