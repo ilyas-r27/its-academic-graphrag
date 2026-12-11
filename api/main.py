@@ -9,6 +9,8 @@ import re
 import time
 from contextlib import asynccontextmanager
 
+import anthropic
+import httpx
 import openai
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -27,6 +29,7 @@ from api.schemas import (
     Source,
 )
 from kg import config
+from kg.llm import LLMRefusal
 from kg.retrieve import answer
 from rules.sks_rules import SOURCE as SKS_SOURCE
 from rules.sks_rules import max_sks
@@ -50,7 +53,12 @@ async def lifespan(app: FastAPI):
     app.state.driver.close()
 
 
-app = FastAPI(title="GraphRAG Peraturan Akademik ITS", version="1.0.0", lifespan=lifespan)
+app = FastAPI(
+    title="GraphRAG Peraturan Akademik ITS",
+    version="1.0.0",
+    lifespan=lifespan,
+    root_path=config.API_ROOT_PATH,
+)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=config.API_CORS_ORIGINS,
@@ -68,9 +76,18 @@ async def neo4j_down(request: Request, exc: Exception) -> JSONResponse:
 
 
 @app.exception_handler(openai.OpenAIError)
-async def llm_failed(request: Request, exc: openai.OpenAIError) -> JSONResponse:
+@app.exception_handler(anthropic.AnthropicError)
+@app.exception_handler(LLMRefusal)
+async def llm_failed(request: Request, exc: Exception) -> JSONResponse:
     log.warning("LLM error on %s: %r", request.url.path, exc)
     return JSONResponse(status_code=502, content={"detail": f"LLM gagal: {_short(exc)}"})
+
+
+@app.exception_handler(httpx.HTTPError)
+async def embedding_failed(request: Request, exc: httpx.HTTPError) -> JSONResponse:
+    # The 'onnx' embedding backend downloads its model files with httpx (kg/embeddings.py).
+    log.warning("Embedding error on %s: %r", request.url.path, exc)
+    return JSONResponse(status_code=502, content={"detail": f"Embedding gagal: {_short(exc)}"})
 
 
 def _short(exc: Exception, limit: int = 200) -> str:

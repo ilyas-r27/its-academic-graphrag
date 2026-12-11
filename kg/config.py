@@ -14,6 +14,7 @@ NEO4J_URI = os.getenv("NEO4J_URI", "bolt://localhost:7687")
 NEO4J_USER = os.getenv("NEO4J_USER", "neo4j")
 NEO4J_PASSWORD = os.getenv("NEO4J_PASSWORD", "")
 
+LLM_PROVIDER = os.getenv("LLM_PROVIDER", "openai")  # openai (any compatible endpoint) | anthropic
 LLM_BASE_URL = os.getenv("LLM_BASE_URL") or None
 LLM_API_KEY = os.getenv("LLM_API_KEY", "")
 LLM_MODEL = os.getenv("LLM_MODEL", "")
@@ -24,6 +25,9 @@ EMBED_BASE_URL = os.getenv("EMBED_BASE_URL") or None
 EMBED_API_KEY = os.getenv("EMBED_API_KEY", "")
 
 VECTOR_INDEX = "pasal_embedding"
+
+# Public path prefix in front of the API, e.g. "/api" on Vercel (used for the Swagger UI links).
+API_ROOT_PATH = os.getenv("API_ROOT_PATH", "")
 
 # Frontend origins allowed to call the API (comma separated), e.g. add the Vercel domain on deploy.
 API_CORS_ORIGINS = [

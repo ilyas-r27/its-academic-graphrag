@@ -1,0 +1,12 @@
+# Vercel installs the API from pyproject.toml; requirements.txt pulls torch (too big for a function).
+/requirements.txt
+.env*
+.venv/
+__pycache__/
+data/
+eval/
+ontology/
+neo4j/
+docs/
+**/node_modules/
+**/.next/

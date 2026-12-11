@@ -1,8 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
+  // Vercel Services does not route /_next/image; the brand images are small static files anyway.
+  images: { unoptimized: true },
   partialPrefetching: true,
 };
 
