@@ -26,11 +26,12 @@ python -m rules.sks_rules 3.2
 ## Layout
 
 - `kg/config.py`: all settings from `.env`. Do not read env vars anywhere else.
-- `kg/llm.py`: the ONLY place that calls the LLM (OpenAI-compatible client). Use `chat` / `chat_json`.
-- `kg/embeddings.py`: the ONLY place that computes embeddings.
+- `kg/llm.py`: the ONLY place that calls the LLM (OpenAI-compatible client, or Anthropic when `LLM_PROVIDER=anthropic`). Use `chat` / `chat_json`.
+- `kg/embeddings.py`: the ONLY place that computes embeddings (`EMBED_BACKEND` local, onnx or openai; production uses onnx).
 - `kg/retrieve.py`: retrieval modes and `answer()`. The CLI, eval and future API must all go through `answer()`.
 - `kg/cypher/schema.cypher`: constraints and indexes, applied by `load_graph`.
 - `docs/schema.md`: human-readable graph schema.
+- `docs/deploy.md`: production deployment on Vercel (Services) + Neo4j AuraDB.
 - `docs/api.md`: FastAPI contract between backend (`api/`) and frontend (`frontend/`). Change it in the same PR as the code.
 - `docs/tugas-app.md`: task brief for the Retrieval & App member.
 - `data/corrections/<doc-id>.json`: manual OCR corrections, applied by `parse_pdf` on every run. The source PDFs are scans, so never edit `data/processed/*.json` by hand; add a correction instead. Retyped `isi` must be checked against the PDF page image, keeping typos that exist in the original.

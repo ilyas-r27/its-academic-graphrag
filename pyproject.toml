@@ -1,0 +1,21 @@
+# Runtime dependencies of the API as deployed on Vercel (EMBED_BACKEND=onnx, so no torch).
+# Local setup and the indexing pipeline still use requirements.txt. Keep versions in sync with it.
+[project]
+name = "its-academic-graphrag-api"
+version = "1.0.0"
+requires-python = ">=3.12"
+dependencies = [
+    "anthropic>=1.0",
+    "fastapi>=0.115",
+    "httpx>=0.27",
+    "neo4j>=5.20",
+    "numpy>=1.26",
+    "onnxruntime>=1.18",
+    "openai>=1.40",
+    "python-dotenv>=1.0",
+    "tokenizers>=0.19",
+    "z3-solver>=4.12",
+]
+
+[tool.uv]
+package = false  # deps only; the repo is not an installable package

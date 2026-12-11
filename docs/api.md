@@ -2,11 +2,11 @@
 
 Kontrak antara backend Python dan frontend Next.js. Kalau format di sini berubah, ubah backend, frontend, dan file ini dalam PR yang sama.
 
-- Base URL lokal: `http://localhost:8000`
+- Base URL lokal: `http://localhost:8000`. Produksi (Vercel): `https://its-academic-graphrag.vercel.app/api` (lihat `docs/deploy.md`)
 - Format: JSON, UTF-8
 - Lokasi kode: `api/main.py` di root repo, dijalankan dengan `uvicorn api.main:app --reload --port 8000`
-- CORS: izinkan `http://localhost:3000` (Next.js dev) dan domain Vercel nanti
-- Frontend membaca base URL dari env `NEXT_PUBLIC_API_URL`
+- CORS: origin yang diizinkan diatur lewat `API_CORS_ORIGINS` di `.env` (default `http://localhost:3000`, Next.js dev). Di Vercel frontend dan API satu domain, jadi CORS tidak dipakai.
+- Frontend membaca base URL dari env `NEXT_PUBLIC_API_URL` (lokal `http://localhost:8000`, Vercel `/api`)
 
 Aturan backend:
 - `POST /ask` **wajib** memanggil `kg.retrieve.answer()`. Jangan menulis ulang logika retrieval di API.
