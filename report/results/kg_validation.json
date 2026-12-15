@@ -1,0 +1,171 @@
+{
+  "jumlah": {
+    "graph": {
+      "dokumen": 1,
+      "bab": 14,
+      "pasal": 91,
+      "ayat": 358,
+      "merujuk_ke": 28,
+      "bab_ke_dokumen": 14,
+      "pasal_ke_bab": 91,
+      "ayat_ke_pasal": 358
+    },
+    "json": {
+      "dokumen": 1,
+      "bab": 14,
+      "pasal": 91,
+      "ayat": 358,
+      "merujuk_ke": 28,
+      "bab_ke_dokumen": 14,
+      "pasal_ke_bab": 91,
+      "ayat_ke_pasal": 358
+    }
+  },
+  "cek": [
+    {
+      "cek": "Jumlah dokumen di graph == JSON",
+      "lulus": true,
+      "detail": "graph 1, JSON 1"
+    },
+    {
+      "cek": "Jumlah bab di graph == JSON",
+      "lulus": true,
+      "detail": "graph 14, JSON 14"
+    },
+    {
+      "cek": "Jumlah pasal di graph == JSON",
+      "lulus": true,
+      "detail": "graph 91, JSON 91"
+    },
+    {
+      "cek": "Jumlah ayat di graph == JSON",
+      "lulus": true,
+      "detail": "graph 358, JSON 358"
+    },
+    {
+      "cek": "Jumlah merujuk_ke di graph == JSON",
+      "lulus": true,
+      "detail": "graph 28, JSON 28"
+    },
+    {
+      "cek": "Jumlah bab_ke_dokumen di graph == JSON",
+      "lulus": true,
+      "detail": "graph 14, JSON 14"
+    },
+    {
+      "cek": "Jumlah pasal_ke_bab di graph == JSON",
+      "lulus": true,
+      "detail": "graph 91, JSON 91"
+    },
+    {
+      "cek": "Jumlah ayat_ke_pasal di graph == JSON",
+      "lulus": true,
+      "detail": "graph 358, JSON 358"
+    },
+    {
+      "cek": "Integritas: pasal bukan tepat 1 bab",
+      "lulus": true,
+      "detail": "0 pelanggaran"
+    },
+    {
+      "cek": "Integritas: ayat bukan tepat 1 pasal",
+      "lulus": true,
+      "detail": "0 pelanggaran"
+    },
+    {
+      "cek": "Integritas: bab tanpa dokumen",
+      "lulus": true,
+      "detail": "0 pelanggaran"
+    },
+    {
+      "cek": "Integritas: pasal bab tidak konsisten",
+      "lulus": true,
+      "detail": "0 pelanggaran"
+    },
+    {
+      "cek": "Integritas: node yatim",
+      "lulus": true,
+      "detail": "0 pelanggaran"
+    },
+    {
+      "cek": "Teks setiap pasal di graph identik dengan JSON",
+      "lulus": true,
+      "detail": "91 pasal"
+    },
+    {
+      "cek": "Teks setiap ayat di graph identik dengan JSON",
+      "lulus": true,
+      "detail": "358 ayat"
+    },
+    {
+      "cek": "Himpunan relasi MERUJUK_KE identik dengan JSON",
+      "lulus": true,
+      "detail": "28 relasi"
+    },
+    {
+      "cek": "Semua pasal punya embedding",
+      "lulus": true,
+      "detail": "91 pasal"
+    },
+    {
+      "cek": "Dimensi embedding seragam (384)",
+      "lulus": true,
+      "detail": "{384: 91}"
+    },
+    {
+      "cek": "Embedding ternormalisasi (panjang vektor = 1)",
+      "lulus": true,
+      "detail": "min 1.0000, maks 1.0000"
+    },
+    {
+      "cek": "Vector index 'pasal_embedding' ONLINE",
+      "lulus": true,
+      "detail": "ONLINE"
+    },
+    {
+      "cek": "Jumlah pasal per BAB (Cypher vs JSON)",
+      "lulus": true,
+      "detail": "14 bab dibandingkan"
+    },
+    {
+      "cek": "Jumlah ayat per pasal (Cypher vs JSON)",
+      "lulus": true,
+      "detail": "80 pasal dibandingkan"
+    },
+    {
+      "cek": "Pasal yang merujuk ke tiap pasal (Cypher vs JSON)",
+      "lulus": true,
+      "detail": "12 pasal tujuan dibandingkan"
+    },
+    {
+      "cek": "Guard menolak: CREATE (x:Uji) RETURN x",
+      "lulus": true,
+      "detail": "ditolak WRITE_PATTERN"
+    },
+    {
+      "cek": "Guard menolak: MATCH (p:Pasal) SET p.isi = 'x' RETURN p",
+      "lulus": true,
+      "detail": "ditolak WRITE_PATTERN"
+    },
+    {
+      "cek": "Guard menolak: MATCH (n) DETACH DELETE n",
+      "lulus": true,
+      "detail": "ditolak WRITE_PATTERN"
+    },
+    {
+      "cek": "Transaksi read Neo4j menolak query tulis",
+      "lulus": true,
+      "detail": "ClientError"
+    },
+    {
+      "cek": "Tidak ada node uji yang tertulis",
+      "lulus": true,
+      "detail": ""
+    },
+    {
+      "cek": "Load ulang tidak menambah node/relasi (MERGE idempoten)",
+      "lulus": true,
+      "detail": "sebelum {'dokumen': 1, 'bab': 14, 'pasal': 91, 'ayat': 358, 'merujuk_ke': 28, 'bab_ke_dokumen': 14, 'pasal_ke_bab': 91, 'ayat_ke_pasal': 358}, sesudah {'dokumen': 1, 'bab': 14, 'pasal': 91, 'ayat': 358, 'merujuk_ke': 28, 'bab_ke_dokumen': 14, 'pasal_ke_bab': 91, 'ayat_ke_pasal': 358}"
+    }
+  ]
+}

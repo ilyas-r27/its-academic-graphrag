@@ -55,7 +55,8 @@ def main() -> None:
                 else:
                     res = answer(q["pertanyaan"], mode=mode, k=args.k, doc=args.doc)
                 got = [i["nomor"] for i in res.get("items", [])]
-                hit = int(any(p in got for p in q["pasal_acuan"])) if mode != "cypher" else ""
+                # out-of-scope questions have no pasal_acuan: they are graded on the answer only
+                hit = int(any(p in got for p in q["pasal_acuan"])) if mode != "cypher" and q["pasal_acuan"] else ""
                 if hit != "":
                     summary[mode].append(hit)
                 w.writerow([q["id"], q["kategori"], mode, hit, " ".join(got), " ".join(q["pasal_acuan"]),

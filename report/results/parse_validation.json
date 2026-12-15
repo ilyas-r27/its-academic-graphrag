@@ -1,0 +1,618 @@
+{
+  "jumlah": {
+    "pasal": 91,
+    "ayat": 358,
+    "bab": 14,
+    "rujukan": 28,
+    "baris_pdf": 2715
+  },
+  "koreksi": {
+    "pasal_diketik_ulang": 60,
+    "pasal_dengan_koreksi_kata": 13,
+    "jumlah_koreksi_kata": 74,
+    "frasa_global": 16,
+    "judul_bab": 1
+  },
+  "cek_struktur": [
+    {
+      "cek": "Parser reproducible (hasil parse ulang == JSON di repo)",
+      "lulus": true,
+      "detail": ""
+    },
+    {
+      "cek": "Nomor pasal lengkap dan berurutan",
+      "lulus": true,
+      "detail": "Pasal 1 sampai 91, 91 pasal"
+    },
+    {
+      "cek": "Urutan BAB berurutan I, II, III, ...",
+      "lulus": true,
+      "detail": "14 bab"
+    },
+    {
+      "cek": "Setiap BAB punya judul",
+      "lulus": true,
+      "detail": ""
+    },
+    {
+      "cek": "Tidak ada pasal kosong",
+      "lulus": true,
+      "detail": ""
+    },
+    {
+      "cek": "Nomor ayat dalam setiap pasal berurutan (1, 2, 3, ...)",
+      "lulus": true,
+      "detail": "358 ayat"
+    },
+    {
+      "cek": "Id ayat unik",
+      "lulus": true,
+      "detail": ""
+    },
+    {
+      "cek": "Semua rujukan menunjuk ke pasal yang ada",
+      "lulus": true,
+      "detail": ""
+    },
+    {
+      "cek": "Tidak ada pasal merujuk dirinya sendiri",
+      "lulus": true,
+      "detail": ""
+    },
+    {
+      "cek": "Semua sebutan 'pasal' di teks tertangkap regex rujukan",
+      "lulus": true,
+      "detail": ""
+    }
+  ],
+  "kualitas_ocr": [
+    {
+      "nomor": "1",
+      "jenis": "koreksi kata",
+      "kemiripan_ocr": 0.9961,
+      "panjang": 18417
+    },
+    {
+      "nomor": "2",
+      "jenis": "tanpa koreksi khusus",
+      "kemiripan_ocr": 0.9984,
+      "panjang": 935
+    },
+    {
+      "nomor": "3",
+      "jenis": "diketik ulang",
+      "kemiripan_ocr": 0.989,
+      "panjang": 1088
+    },
+    {
+      "nomor": "4",
+      "jenis": "tanpa koreksi khusus",
+      "kemiripan_ocr": 0.9994,
+      "panjang": 1687
+    },
+    {
+      "nomor": "5",
+      "jenis": "koreksi kata",
+      "kemiripan_ocr": 0.9981,
+      "panjang": 1819
+    },
+    {
+      "nomor": "6",
+      "jenis": "koreksi kata",
+      "kemiripan_ocr": 0.9958,
+      "panjang": 945
+    },
+    {
+      "nomor": "7",
+      "jenis": "tanpa koreksi khusus",
+      "kemiripan_ocr": 1.0,
+      "panjang": 134
+    },
+    {
+      "nomor": "8",
+      "jenis": "diketik ulang",
+      "kemiripan_ocr": 0.9896,
+      "panjang": 2361
+    },
+    {
+      "nomor": "9",
+      "jenis": "koreksi kata",
+      "kemiripan_ocr": 0.9987,
+      "panjang": 1584
+    },
+    {
+      "nomor": "10",
+      "jenis": "diketik ulang",
+      "kemiripan_ocr": 0.99,
+      "panjang": 944
+    },
+    {
+      "nomor": "11",
+      "jenis": "tanpa koreksi khusus",
+      "kemiripan_ocr": 0.9979,
+      "panjang": 939
+    },
+    {
+      "nomor": "12",
+      "jenis": "tanpa koreksi khusus",
+      "kemiripan_ocr": 1.0,
+      "panjang": 361
+    },
+    {
+      "nomor": "13",
+      "jenis": "diketik ulang",
+      "kemiripan_ocr": 0.9945,
+      "panjang": 2188
+    },
+    {
+      "nomor": "14",
+      "jenis": "diketik ulang",
+      "kemiripan_ocr": 0.9941,
+      "panjang": 1191
+    },
+    {
+      "nomor": "15",
+      "jenis": "koreksi kata",
+      "kemiripan_ocr": 0.9968,
+      "panjang": 1736
+    },
+    {
+      "nomor": "16",
+      "jenis": "tanpa koreksi khusus",
+      "kemiripan_ocr": 0.9977,
+      "panjang": 887
+    },
+    {
+      "nomor": "17",
+      "jenis": "koreksi kata",
+      "kemiripan_ocr": 0.9971,
+      "panjang": 871
+    },
+    {
+      "nomor": "18",
+      "jenis": "diketik ulang",
+      "kemiripan_ocr": 0.9817,
+      "panjang": 704
+    },
+    {
+      "nomor": "19",
+      "jenis": "diketik ulang",
+      "kemiripan_ocr": 0.9933,
+      "panjang": 1874
+    },
+    {
+      "nomor": "20",
+      "jenis": "diketik ulang",
+      "kemiripan_ocr": 0.9935,
+      "panjang": 2004
+    },
+    {
+      "nomor": "21",
+      "jenis": "diketik ulang",
+      "kemiripan_ocr": 0.9846,
+      "panjang": 973
+    },
+    {
+      "nomor": "22",
+      "jenis": "diketik ulang",
+      "kemiripan_ocr": 0.9863,
+      "panjang": 726
+    },
+    {
+      "nomor": "23",
+      "jenis": "diketik ulang",
+      "kemiripan_ocr": 0.9898,
+      "panjang": 1281
+    },
+    {
+      "nomor": "24",
+      "jenis": "koreksi kata",
+      "kemiripan_ocr": 0.9959,
+      "panjang": 2342
+    },
+    {
+      "nomor": "25",
+      "jenis": "diketik ulang",
+      "kemiripan_ocr": 0.9939,
+      "panjang": 2613
+    },
+    {
+      "nomor": "26",
+      "jenis": "tanpa koreksi khusus",
+      "kemiripan_ocr": 1.0,
+      "panjang": 495
+    },
+    {
+      "nomor": "27",
+      "jenis": "koreksi kata",
+      "kemiripan_ocr": 0.9871,
+      "panjang": 505
+    },
+    {
+      "nomor": "28",
+      "jenis": "diketik ulang",
+      "kemiripan_ocr": 0.9787,
+      "panjang": 239
+    },
+    {
+      "nomor": "29",
+      "jenis": "diketik ulang",
+      "kemiripan_ocr": 0.975,
+      "panjang": 164
+    },
+    {
+      "nomor": "30",
+      "jenis": "tanpa koreksi khusus",
+      "kemiripan_ocr": 1.0,
+      "panjang": 254
+    },
+    {
+      "nomor": "31",
+      "jenis": "diketik ulang",
+      "kemiripan_ocr": 0.9899,
+      "panjang": 1436
+    },
+    {
+      "nomor": "32",
+      "jenis": "diketik ulang",
+      "kemiripan_ocr": 0.9815,
+      "panjang": 302
+    },
+    {
+      "nomor": "33",
+      "jenis": "diketik ulang",
+      "kemiripan_ocr": 0.9834,
+      "panjang": 776
+    },
+    {
+      "nomor": "34",
+      "jenis": "diketik ulang",
+      "kemiripan_ocr": 0.9845,
+      "panjang": 488
+    },
+    {
+      "nomor": "35",
+      "jenis": "diketik ulang",
+      "kemiripan_ocr": 0.9728,
+      "panjang": 280
+    },
+    {
+      "nomor": "36",
+      "jenis": "diketik ulang",
+      "kemiripan_ocr": 0.9937,
+      "panjang": 1033
+    },
+    {
+      "nomor": "37",
+      "jenis": "diketik ulang",
+      "kemiripan_ocr": 0.9939,
+      "panjang": 827
+    },
+    {
+      "nomor": "38",
+      "jenis": "diketik ulang",
+      "kemiripan_ocr": 0.9655,
+      "panjang": 266
+    },
+    {
+      "nomor": "39",
+      "jenis": "diketik ulang",
+      "kemiripan_ocr": 0.9275,
+      "panjang": 604
+    },
+    {
+      "nomor": "40",
+      "jenis": "diketik ulang",
+      "kemiripan_ocr": 0.8412,
+      "panjang": 256
+    },
+    {
+      "nomor": "41",
+      "jenis": "diketik ulang",
+      "kemiripan_ocr": 0.9795,
+      "panjang": 444
+    },
+    {
+      "nomor": "42",
+      "jenis": "koreksi kata",
+      "kemiripan_ocr": 0.9932,
+      "panjang": 962
+    },
+    {
+      "nomor": "43",
+      "jenis": "diketik ulang",
+      "kemiripan_ocr": 0.9881,
+      "panjang": 1682
+    },
+    {
+      "nomor": "44",
+      "jenis": "tanpa koreksi khusus",
+      "kemiripan_ocr": 0.9983,
+      "panjang": 580
+    },
+    {
+      "nomor": "45",
+      "jenis": "koreksi kata",
+      "kemiripan_ocr": 0.9963,
+      "panjang": 668
+    },
+    {
+      "nomor": "46",
+      "jenis": "diketik ulang",
+      "kemiripan_ocr": 0.9875,
+      "panjang": 643
+    },
+    {
+      "nomor": "47",
+      "jenis": "koreksi kata",
+      "kemiripan_ocr": 0.9919,
+      "panjang": 1116
+    },
+    {
+      "nomor": "48",
+      "jenis": "tanpa koreksi khusus",
+      "kemiripan_ocr": 1.0,
+      "panjang": 425
+    },
+    {
+      "nomor": "49",
+      "jenis": "diketik ulang",
+      "kemiripan_ocr": 0.9943,
+      "panjang": 876
+    },
+    {
+      "nomor": "50",
+      "jenis": "diketik ulang",
+      "kemiripan_ocr": 0.9971,
+      "panjang": 339
+    },
+    {
+      "nomor": "51",
+      "jenis": "diketik ulang",
+      "kemiripan_ocr": 0.9738,
+      "panjang": 523
+    },
+    {
+      "nomor": "52",
+      "jenis": "tanpa koreksi khusus",
+      "kemiripan_ocr": 1.0,
+      "panjang": 120
+    },
+    {
+      "nomor": "53",
+      "jenis": "diketik ulang",
+      "kemiripan_ocr": 0.9215,
+      "panjang": 1442
+    },
+    {
+      "nomor": "54",
+      "jenis": "diketik ulang",
+      "kemiripan_ocr": 0.8763,
+      "panjang": 1403
+    },
+    {
+      "nomor": "55",
+      "jenis": "diketik ulang",
+      "kemiripan_ocr": 1.0,
+      "panjang": 404
+    },
+    {
+      "nomor": "56",
+      "jenis": "diketik ulang",
+      "kemiripan_ocr": 0.9959,
+      "panjang": 726
+    },
+    {
+      "nomor": "57",
+      "jenis": "tanpa koreksi khusus",
+      "kemiripan_ocr": 1.0,
+      "panjang": 74
+    },
+    {
+      "nomor": "58",
+      "jenis": "diketik ulang",
+      "kemiripan_ocr": 0.9853,
+      "panjang": 2452
+    },
+    {
+      "nomor": "59",
+      "jenis": "diketik ulang",
+      "kemiripan_ocr": 0.9964,
+      "panjang": 702
+    },
+    {
+      "nomor": "60",
+      "jenis": "diketik ulang",
+      "kemiripan_ocr": 0.9917,
+      "panjang": 360
+    },
+    {
+      "nomor": "61",
+      "jenis": "diketik ulang",
+      "kemiripan_ocr": 0.9685,
+      "panjang": 492
+    },
+    {
+      "nomor": "62",
+      "jenis": "tanpa koreksi khusus",
+      "kemiripan_ocr": 1.0,
+      "panjang": 94
+    },
+    {
+      "nomor": "63",
+      "jenis": "diketik ulang",
+      "kemiripan_ocr": 0.9925,
+      "panjang": 868
+    },
+    {
+      "nomor": "64",
+      "jenis": "diketik ulang",
+      "kemiripan_ocr": 0.9917,
+      "panjang": 2394
+    },
+    {
+      "nomor": "65",
+      "jenis": "diketik ulang",
+      "kemiripan_ocr": 0.9732,
+      "panjang": 398
+    },
+    {
+      "nomor": "66",
+      "jenis": "diketik ulang",
+      "kemiripan_ocr": 0.9893,
+      "panjang": 845
+    },
+    {
+      "nomor": "67",
+      "jenis": "diketik ulang",
+      "kemiripan_ocr": 0.9891,
+      "panjang": 413
+    },
+    {
+      "nomor": "68",
+      "jenis": "diketik ulang",
+      "kemiripan_ocr": 0.9155,
+      "panjang": 1388
+    },
+    {
+      "nomor": "69",
+      "jenis": "diketik ulang",
+      "kemiripan_ocr": 0.9925,
+      "panjang": 4404
+    },
+    {
+      "nomor": "70",
+      "jenis": "diketik ulang",
+      "kemiripan_ocr": 0.9979,
+      "panjang": 481
+    },
+    {
+      "nomor": "71",
+      "jenis": "diketik ulang",
+      "kemiripan_ocr": 0.9091,
+      "panjang": 778
+    },
+    {
+      "nomor": "72",
+      "jenis": "diketik ulang",
+      "kemiripan_ocr": 0.9774,
+      "panjang": 553
+    },
+    {
+      "nomor": "73",
+      "jenis": "diketik ulang",
+      "kemiripan_ocr": 0.9822,
+      "panjang": 314
+    },
+    {
+      "nomor": "74",
+      "jenis": "diketik ulang",
+      "kemiripan_ocr": 0.9718,
+      "panjang": 1666
+    },
+    {
+      "nomor": "75",
+      "jenis": "diketik ulang",
+      "kemiripan_ocr": 0.9829,
+      "panjang": 705
+    },
+    {
+      "nomor": "76",
+      "jenis": "diketik ulang",
+      "kemiripan_ocr": 0.9977,
+      "panjang": 1931
+    },
+    {
+      "nomor": "77",
+      "jenis": "diketik ulang",
+      "kemiripan_ocr": 0.8505,
+      "panjang": 2903
+    },
+    {
+      "nomor": "78",
+      "jenis": "diketik ulang",
+      "kemiripan_ocr": 0.9889,
+      "panjang": 314
+    },
+    {
+      "nomor": "79",
+      "jenis": "diketik ulang",
+      "kemiripan_ocr": 0.985,
+      "panjang": 974
+    },
+    {
+      "nomor": "80",
+      "jenis": "diketik ulang",
+      "kemiripan_ocr": 0.986,
+      "panjang": 1222
+    },
+    {
+      "nomor": "81",
+      "jenis": "diketik ulang",
+      "kemiripan_ocr": 0.9818,
+      "panjang": 1097
+    },
+    {
+      "nomor": "82",
+      "jenis": "diketik ulang",
+      "kemiripan_ocr": 0.991,
+      "panjang": 1060
+    },
+    {
+      "nomor": "83",
+      "jenis": "diketik ulang",
+      "kemiripan_ocr": 0.989,
+      "panjang": 777
+    },
+    {
+      "nomor": "84",
+      "jenis": "diketik ulang",
+      "kemiripan_ocr": 0.9911,
+      "panjang": 680
+    },
+    {
+      "nomor": "85",
+      "jenis": "tanpa koreksi khusus",
+      "kemiripan_ocr": 0.9942,
+      "panjang": 259
+    },
+    {
+      "nomor": "86",
+      "jenis": "koreksi kata",
+      "kemiripan_ocr": 0.9965,
+      "panjang": 1736
+    },
+    {
+      "nomor": "87",
+      "jenis": "koreksi kata",
+      "kemiripan_ocr": 0.9972,
+      "panjang": 889
+    },
+    {
+      "nomor": "88",
+      "jenis": "tanpa koreksi khusus",
+      "kemiripan_ocr": 1.0,
+      "panjang": 654
+    },
+    {
+      "nomor": "89",
+      "jenis": "tanpa koreksi khusus",
+      "kemiripan_ocr": 1.0,
+      "panjang": 715
+    },
+    {
+      "nomor": "90",
+      "jenis": "tanpa koreksi khusus",
+      "kemiripan_ocr": 1.0,
+      "panjang": 573
+    },
+    {
+      "nomor": "91",
+      "jenis": "tanpa koreksi khusus",
+      "kemiripan_ocr": 1.0,
+      "panjang": 52
+    }
+  ],
+  "rujukan_tidak_dijadikan_relasi": 0,
+  "rujukan_terverifikasi": 28
+}
