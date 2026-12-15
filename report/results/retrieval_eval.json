@@ -1,0 +1,171 @@
+{
+  "jumlah_pertanyaan": 44,
+  "keseluruhan": {
+    "keyword": {
+      "hit@1": 0.75,
+      "hit@3": 0.8864,
+      "hit@5": 0.9091,
+      "hit@10": 0.9318,
+      "recall@5": 0.8864,
+      "rr": 0.8201,
+      "n": 44
+    },
+    "vector": {
+      "hit@1": 0.7273,
+      "hit@3": 0.8864,
+      "hit@5": 0.9318,
+      "hit@10": 0.9773,
+      "recall@5": 0.9205,
+      "rr": 0.8161,
+      "n": 44
+    },
+    "hybrid": {
+      "hit@set": 0.9318,
+      "recall@set": 0.9205,
+      "rr": 0.8095,
+      "jumlah_pasal": 5.6136,
+      "n": 44
+    }
+  },
+  "per_kategori": {
+    "faktual": {
+      "keyword": {
+        "hit@1": 0.85,
+        "hit@3": 0.95,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "rr": 0.9125,
+        "n": 20
+      },
+      "vector": {
+        "hit@1": 0.7,
+        "hit@3": 0.9,
+        "hit@5": 0.95,
+        "hit@10": 1.0,
+        "recall@5": 0.925,
+        "rr": 0.8017,
+        "n": 20
+      },
+      "hybrid": {
+        "hit@set": 0.95,
+        "recall@set": 0.925,
+        "rr": 0.7933,
+        "jumlah_pasal": 5.55,
+        "n": 20
+      }
+    },
+    "aturan": {
+      "keyword": {
+        "hit@1": 0.8,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 0.95,
+        "rr": 0.8667,
+        "n": 10
+      },
+      "vector": {
+        "hit@1": 0.7,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "rr": 0.85,
+        "n": 10
+      },
+      "hybrid": {
+        "hit@set": 1.0,
+        "recall@set": 1.0,
+        "rr": 0.85,
+        "jumlah_pasal": 5.8,
+        "n": 10
+      }
+    },
+    "parafrase": {
+      "keyword": {
+        "hit@1": 0.25,
+        "hit@3": 0.5,
+        "hit@5": 0.5,
+        "hit@10": 0.625,
+        "recall@5": 0.4375,
+        "rr": 0.3958,
+        "n": 8
+      },
+      "vector": {
+        "hit@1": 0.625,
+        "hit@3": 0.625,
+        "hit@5": 0.75,
+        "hit@10": 0.875,
+        "recall@5": 0.75,
+        "rr": 0.6719,
+        "n": 8
+      },
+      "hybrid": {
+        "hit@set": 0.75,
+        "recall@set": 0.75,
+        "rr": 0.6562,
+        "jumlah_pasal": 5.5,
+        "n": 8
+      }
+    },
+    "multi-pasal": {
+      "keyword": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "rr": 1.0,
+        "n": 6
+      },
+      "vector": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "rr": 1.0,
+        "n": 6
+      },
+      "hybrid": {
+        "hit@set": 1.0,
+        "recall@set": 1.0,
+        "rr": 1.0,
+        "jumlah_pasal": 5.6667,
+        "n": 6
+      }
+    }
+  },
+  "kurva_hit": {
+    "keyword": [
+      0.75,
+      0.8409,
+      0.8864,
+      0.9091,
+      0.9091,
+      0.9318,
+      0.9318,
+      0.9318,
+      0.9318,
+      0.9318
+    ],
+    "vector": [
+      0.7273,
+      0.8409,
+      0.8864,
+      0.9091,
+      0.9318,
+      0.9545,
+      0.9545,
+      0.9773,
+      0.9773,
+      0.9773
+    ]
+  },
+  "ditemukan_hanya_lewat_graph": [],
+  "latensi_ms": {
+    "vector": 3206.3636,
+    "hybrid": 4208.0227
+  }
+}

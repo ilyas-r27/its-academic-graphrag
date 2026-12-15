@@ -153,7 +153,11 @@ def answer(question: str, mode: str = "hybrid", k: int = 5, doc: str | None = No
     if mode == "cypher":
         out = text2cypher(question)
         result.update(cypher=out["cypher"], error=out["error"], items=[])
-        context = str(out["rows"]) if out["rows"] else ""
+        # The rows alone ("[{'jumlah': 9}]") mean nothing to the answering LLM; give it the query too.
+        context = (
+            f"Query Cypher yang dijalankan ke knowledge graph peraturan:\n{out['cypher']}\n\nHasil query:\n{out['rows']}"
+            if out["rows"] else ""
+        )
     else:
         items = hybrid_search(question, k, doc) if mode == "hybrid" else vector_search(question, k, doc)
         result["items"] = items

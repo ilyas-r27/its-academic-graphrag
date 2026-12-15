@@ -1,0 +1,45 @@
+id,kategori,acuan,rank_keyword,rank_vector,rank_hybrid,recall5_vector,recall_hybrid,top5_vector,hybrid_set,pertanyaan
+q001,faktual,74,1,2,2,1.0,1.0,72 74 58 50 33,72 74 58 50 33 29,Berapa lama maksimal cuti akademik yang boleh diambil mahasiswa sarjana?
+q002,faktual,32,1,1,1,1.0,1.0,32 33 29 72 30,32 33 29 72 30,Berapa minggu lama satu semester reguler?
+q003,faktual,33 34,1,2,2,0.5,0.5,53 34 51 54 30,53 34 51 54 30 29,Berapa beban sks maksimum pada semester antara?
+q004,faktual,72,1,1,1,1.0,1.0,72 53 74 34 50,72 53 74 34 50,Berapa batas waktu studi paling lama untuk program magister?
+q005,faktual,30,1,1,1,1.0,1.0,30 29 33 53 72,30 29 33 53 72,Satu sks setara dengan berapa jam per semester?
+q006,faktual,43,1,1,1,1.0,1.0,43 71 8 54 20,43 71 8 54 20 3,Berapa skor bahasa Inggris minimal untuk calon mahasiswa program doktor?
+q007,faktual,47,1,1,1,1.0,1.0,47 44 38 61 45,47 44 38 61 45 40,Kapan penerimaan mahasiswa pindahan dilaksanakan?
+q008,faktual,50,1,1,1,1.0,1.0,50 58 74 75 49,50 58 74 75 49 69,Paling lambat kapan mahasiswa boleh membatalkan mata kuliah di FRS?
+q009,faktual,25,1,3,3,1.0,1.0,51 34 25 53 54,51 34 25 53 54,Berapa beban belajar minimal kurikulum program sarjana?
+q010,faktual,58,4,1,1,1.0,1.0,58 33 29 32 72,58 33 29 32 72,Apa saja status akademik mahasiswa dalam satu semester?
+q011,faktual,56,1,1,1,1.0,1.0,56 53 54 69 34,56 53 54 69 34,Berapa sks matrikulasi paling banyak untuk program magister?
+q012,faktual,17,1,1,1,1.0,1.0,17 35 27 65 66,17 35 27 65 66 14,Berapa persen maksimal mata kuliah yang bisa diakui melalui RPL?
+q013,faktual,28,2,1,1,1.0,1.0,28 8 1 45 21,28 8 1 45 21 3,Bahasa apa yang dipakai sebagai bahasa pengantar perkuliahan di ITS?
+q014,faktual,78,1,1,1,1.0,1.0,78 85 65 76 1,78 85 65 76 1 69,Siapa yang memimpin sidang yudisium?
+q015,faktual,8,1,5,5,1.0,1.0,28 1 3 21 8,28 1 3 21 8 2,Apa saja bentuk kelas penyelenggaraan program pendidikan di ITS?
+q016,faktual,77,1,1,1,1.0,1.0,77 70 76 64 69,77 70 76 64 69 62,Apa saja predikat kelulusan yang diberikan kepada lulusan?
+q017,faktual,68,1,3,3,1.0,1.0,80 79 68 86 81,80 79 68 86 81,Nilai angka 80 dikonversi menjadi nilai huruf apa?
+q018,faktual,76,2,6,,0.0,0.0,77 53 51 11 54,77 53 51 11 54 8,Berapa IPK minimal agar mahasiswa magister dinyatakan lulus?
+q019,faktual,80,1,1,1,1.0,1.0,80 81 48 47 70,80 81 48 47 70,Apa saja yang harus dimuat dalam ijazah?
+q020,faktual,81,1,1,1,1.0,1.0,81 71 53 68 51,81 71 53 68 51,Apa itu SKPI dan diberikan kepada siapa?
+q021,aturan,51,3,2,2,1.0,1.0,53 51 54 68 77,53 51 54 68 77,"Berapa sks maksimal yang boleh diambil kalau IPS saya 3,2?"
+q022,aturan,51 34,3,2,2,1.0,1.0,29 34 51 30 53,29 34 51 30 53,Mahasiswa sarjana semester satu boleh mengambil berapa sks?
+q023,aturan,69,1,1,1,1.0,1.0,69 70 51 29 32,69 70 51 29 32,Apa syarat lolos evaluasi pertama tahap persiapan di akhir semester II?
+q024,aturan,70,1,1,1,1.0,1.0,70 65 27 13 50,70 65 27 13 50 8,Apa syarat mengambil mata kuliah yang memiliki prasyarat?
+q025,aturan,77,1,1,1,1.0,1.0,77 76 69 25 87,77 76 69 25 87 86,Apa syarat mendapatkan predikat Summa Cum Laude untuk program sarjana?
+q026,aturan,74,1,1,1,1.0,1.0,74 72 58 50 33,74 72 58 50 33 29,Berapa semester cuti yang boleh diambil secara berturut-turut?
+q027,aturan,74,1,1,1,1.0,1.0,74 50 58 72 75,74 50 58 72 75 69,Kepada siapa dan paling lambat kapan permohonan cuti diajukan?
+q028,aturan,71,1,1,1,1.0,1.0,71 43 8 67 28,71 43 8 67 28 3,Berapa skor bahasa Inggris minimal untuk mendaftar ujian tugas akhir program sarjana?
+q029,aturan,13,1,1,1,1.0,1.0,13 61 56 70 8,13 61 56 70 8 3,Berapa batas jumlah mata kuliah yang boleh diselenggarakan secara PJJ mata kuliah?
+q030,aturan,18,1,2,2,1.0,1.0,72 18 74 33 14,72 18 74 33 14 29 8,Berapa lama masa studi maksimal untuk mahasiswa paruh waktu?
+q031,parafrase,49,1,1,1,1.0,1.0,49 32 29 74 73,49 32 29 74 73 72,"Kalau saya tidak daftar ulang dua semester, apa yang terjadi?"
+q032,parafrase,61,2,1,1,1.0,1.0,61 45 47 38 48,61 45 47 38 48,Boleh nggak saya pindah jurusan di ITS?
+q033,parafrase,74,1,1,1,1.0,1.0,74 58 50 30 72,74 58 50 30 72 29,"Saya hamil, apakah boleh cuti walaupun baru semester pertama?"
+q034,parafrase,69 75,2,8,,0.0,0.0,51 77 29 68 54,51 77 29 68 54,IPK berapa supaya tidak di-DO di tahun pertama?
+q035,parafrase,46,,1,1,1.0,1.0,46 41 45 42 74,46 41 45 42 74,"Kalau ketahuan curang waktu seleksi masuk, apa akibatnya?"
+q036,parafrase,15 14,,,,0.0,0.0,29 61 33 81 74,29 61 33 81 74,Bisa nggak kuliah S1 dan S2 sekaligus?
+q037,parafrase,45,,1,1,1.0,1.0,45 47 48 59 49,45 47 48 59 49,Mahasiswa dari luar negeri harus punya apa saja untuk kuliah di ITS?
+q038,parafrase,73,6,4,4,1.0,1.0,72 50 74 73 75,72 50 74 73 75 58 69,Kapan saya diperingatkan kalau masa studi saya hampir habis?
+q039,multi-pasal,75 69,1,1,1,1.0,1.0,75 69 39 70 65,75 69 39 70 65 58,"Apa saja alasan mahasiswa diberhentikan, dan apa isi evaluasi tahap persiapan yang dirujuk?"
+q040,multi-pasal,33 29,1,1,1,1.0,1.0,33 32 29 72 58,33 32 29 72 58,Apa itu semester antara dan bagaimana kedudukannya dalam satu tahun akademik?
+q041,multi-pasal,10 8,1,1,1,1.0,1.0,10 11 8 61 9,10 11 8 61 9 3,Apa itu kelas IUP dan termasuk bentuk kelas yang mana?
+q042,multi-pasal,86 87,1,1,1,1.0,1.0,87 86 65 77 81,87 86 65 77 81,Bagaimana ketentuan pembukaan PSDKU dan syarat izinnya?
+q043,multi-pasal,62 63 64,1,1,1,1.0,1.0,62 63 31 64 68,62 63 31 64 68,Apa beda penilaian proses pembelajaran dengan penilaian hasil belajar?
+q044,multi-pasal,76 69,1,1,1,1.0,1.0,69 76 66 10 4,69 76 66 10 4 8 3,Apa syarat kelulusan program sarjana dan evaluasi tahap apa yang harus dipenuhi?
