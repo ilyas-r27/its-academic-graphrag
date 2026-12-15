@@ -1,456 +1,478 @@
-# GraphRAG Peraturan Akademik ITS
+# GraphRAG for ITS Academic Regulations
 
-Laporan Akhir Rekayasa Sistem Berbasis Pengetahuan (RSBP)
+Final Report, Knowledge-Based Systems Engineering (RSBP)
 
-Sumber pengetahuan: Peraturan Rektor ITS Nomor 33 Tahun 2025 tentang Peraturan Akademik
+Knowledge source: ITS Rector Regulation No. 33 of 2025 on Academic Regulations (*Peraturan Rektor ITS Nomor 33 Tahun 2025 tentang Peraturan Akademik*)
 
----
-
-## 1. Pendahuluan
-
-### 1.1 Latar belakang
-
-Peraturan akademik ITS berbentuk dokumen PDF hasil pindaian (scan) setebal 56 halaman: 14 BAB, 91 pasal, dan ratusan ayat yang saling merujuk ("sebagaimana dimaksud dalam Pasal 29 ayat (2)"). Mahasiswa yang ingin tahu, misalnya, berapa sks yang boleh diambil atau berapa lama cuti yang diizinkan, harus membaca dan menghubungkan beberapa pasal sendiri.
-
-Chatbot berbasis LLM biasa tidak cocok untuk masalah ini. LLM bisa menjawab dengan yakin tetapi salah (halusinasi), tidak menyebut dasar hukumnya, dan tidak tahu peraturan versi 2025. Karena itu sistem ini dibangun sebagai **sistem berbasis pengetahuan**: pengetahuan peraturan diakuisisi, divalidasi, dan direpresentasikan secara eksplisit sebagai *knowledge graph*. LLM hanya dipakai sebagai antarmuka bahasa yang menyusun jawaban dari pasal yang diambil, bukan sebagai sumber kebenaran.
-
-### 1.2 Tujuan
-
-1. Mengakuisisi isi peraturan dari PDF hasil scan menjadi pengetahuan terstruktur (BAB, Pasal, Ayat, rujukan antar pasal) dan **membuktikan** bahwa hasilnya benar.
-2. Merepresentasikan pengetahuan itu sebagai knowledge graph di Neo4j.
-3. Menjawab pertanyaan bahasa alami dengan retrieval dari graph (GraphRAG), selalu disertai pasal sumber.
-4. Menjawab aturan numerik yang pasti (batas sks) dengan rule engine (Z3), tanpa LLM.
-5. Mengukur kualitas retrieval dan jawaban secara kuantitatif.
-
-### 1.3 Ruang lingkup
-
-Satu dokumen: Peraturan Rektor ITS No. 33 Tahun 2025. Skema graph sudah mendukung beberapa dokumen dan relasi antar versi (`MENGGANTIKAN`), sehingga peraturan lain bisa ditambahkan tanpa mengubah desain.
+Terminology: the regulation is in Indonesian. In this report *BAB* = chapter, *Pasal* = article, *Ayat* = clause (numbered paragraph), *sks* = semester credit units, *IPS* = semester GPA, *IPK* = cumulative GPA. Node labels and relationship types in the graph keep their Indonesian names (`Pasal`, `MERUJUK_KE`, ...). Figure labels are in Indonesian.
 
 ---
 
-## 2. Arsitektur sistem
+## 1. Introduction
 
-![Pipeline sistem](figures/01_pipeline.png)
+### 1.1 Background
 
-*Gambar 1. Dua alur kerja sistem. (A) Membangun knowledge graph dijalankan sekali; setiap tahap divalidasi. (B) Menjawab pertanyaan dijalankan per permintaan.*
+The ITS academic regulation is a 56-page scanned PDF: 14 chapters, 91 articles, and hundreds of clauses that reference each other ("as referred to in Article 29 paragraph (2)"). A student who wants to know, for example, how many credits they may take or how long a leave of absence may last has to read and connect several articles themselves.
 
-| Komponen | Teknologi | Peran |
+A plain LLM chatbot is not suitable for this problem. An LLM can answer confidently but wrongly (hallucination), does not cite the legal basis, and does not know the 2025 version of the regulation. The system is therefore built as a **knowledge-based system**: the regulation's knowledge is acquired, validated, and represented explicitly as a *knowledge graph*. The LLM is used only as a language interface that phrases answers from the retrieved articles, never as the source of truth.
+
+### 1.2 Goals
+
+1. Acquire the content of the regulation from a scanned PDF as structured knowledge (chapters, articles, clauses, cross-references) and **prove** that the result is correct.
+2. Represent that knowledge as a knowledge graph in Neo4j.
+3. Answer natural-language questions through retrieval from the graph (GraphRAG), always with the source articles.
+4. Answer exact numeric rules (credit limits) with a rule engine (Z3), without an LLM.
+5. Measure retrieval and answer quality quantitatively.
+
+### 1.3 Scope
+
+One document: ITS Rector Regulation No. 33 of 2025. The graph schema already supports multiple documents and version relationships (`MENGGANTIKAN`, "replaces"), so other regulations can be added without changing the design.
+
+---
+
+## 2. System architecture
+
+![System pipeline](figures/01_pipeline.png)
+
+*Figure 1. The system's two flows. (A) Building the knowledge graph runs once; every stage is validated. (B) Answering a question runs per request.*
+
+| Component | Technology | Role |
 |---|---|---|
-| Ekstraksi teks | PyMuPDF | Membaca lapisan teks OCR dari PDF scan |
-| Parser + koreksi | Python (regex), `data/corrections/PR33-2025.json` | Memecah teks menjadi BAB > Pasal > Ayat, mendeteksi rujukan, memperbaiki kesalahan OCR |
-| Knowledge graph | Neo4j (Desktop untuk pengembangan, AuraDB untuk produksi) | Menyimpan node, relasi, constraint, fulltext index, vector index |
-| Embedding | `intfloat/multilingual-e5-small` (384 dimensi) | Pencarian semantik pasal |
-| LLM | Model open-weight via Groq (pengembangan), Claude Haiku (produksi) | Menyusun jawaban dari konteks; menulis Cypher pada mode `cypher` |
-| Rule engine | Z3 (SMT solver) | Aturan numerik pasti, misalnya batas sks berdasarkan IPS |
-| Aplikasi | FastAPI + Next.js, deploy di Vercel | Chat, sumber pasal, visual subgraph, kalkulator sks |
+| Text extraction | PyMuPDF | Reads the OCR text layer of the scanned PDF |
+| Parser + corrections | Python (regex), `data/corrections/PR33-2025.json` | Splits text into chapter > article > clause, detects references, fixes OCR errors |
+| Knowledge graph | Neo4j (Desktop for development, AuraDB for production) | Stores nodes, relationships, constraints, full-text index, vector index |
+| Embedding | `intfloat/multilingual-e5-small` (384 dimensions) | Semantic search over articles |
+| LLM | Open-weight model via Groq (development), Claude Haiku (production) | Phrases answers from the context; writes Cypher in `cypher` mode |
+| Rule engine | Z3 (SMT solver) | Exact numeric rules, e.g. the credit limit by IPS |
+| Application | FastAPI + Next.js, deployed on Vercel | Chat, source articles, subgraph view, credit calculator |
 
-Prinsip desainnya: **setiap fakta dalam jawaban harus bisa ditelusuri ke node Pasal di graph**. Pengetahuan yang sifatnya pasti dan numerik dikeluarkan dari LLM sepenuhnya dan diserahkan ke rule engine.
+The design principle: **every fact in an answer must be traceable to a `Pasal` node in the graph**. Knowledge that is exact and numeric is taken out of the LLM entirely and handed to the rule engine.
 
 ---
 
-## 3. Akuisisi pengetahuan
+## 3. Knowledge acquisition
 
-### 3.1 Sumber dan tantangan
+### 3.1 Source and challenges
 
-PDF peraturan adalah hasil scan dengan lapisan teks OCR. Ekstraksi menghasilkan 2.715 baris teks. Masalah yang ditemukan:
+The regulation PDF is a scan with an OCR text layer. Extraction produces 2,715 lines of text. Problems found:
 
-- **Kesalahan karakter OCR**: "Sam semester" (Satu semester), "baths waktu studi" (batas), "Pasa18" (Pasal 8), "DAB III" (BAB III), "mahasiswa barn" (baru).
-- **Struktur rusak**: nomor ayat "(1)", "(2)" terlepas dari kalimatnya dan muncul di bagian lain halaman.
-- **Tabel hancur**: tabel batas sks (Pasal 51, 53, 54), konversi nilai (Pasal 68), skor bahasa (Pasal 71), dan predikat kelulusan (Pasal 77) terbaca sebagai potongan angka tanpa urutan.
-- **Rujukan terpotong baris**: "...dalam" / "Pasal 12" / "ayat (1)" bisa terbaca sebagai judul pasal baru.
+- **OCR character errors**: "Sam semester" (*Satu semester*), "baths waktu studi" (*batas*), "Pasa18" (*Pasal 8*), "DAB III" (*BAB III*), "mahasiswa barn" (*baru*).
+- **Broken structure**: clause numbers "(1)", "(2)" detached from their sentence and appearing elsewhere on the page.
+- **Shattered tables**: the credit-limit tables (Articles 51, 53, 54), grade conversion (Article 68), language scores (Article 71), and graduation honours (Article 77) are read as unordered fragments of numbers.
+- **References split across lines**: "...dalam" / "Pasal 12" / "ayat (1)" can be read as a new article heading.
 
-![Contoh koreksi OCR](figures/06_ocr_contoh.png)
+![OCR correction example](figures/06_ocr_contoh.png)
 
-*Gambar 2. Contoh Pasal 32: gambar halaman PDF, teks OCR mentah, dan hasil akhir setelah parser + koreksi.*
+*Figure 2. Article 32 as an example: the PDF page image, the raw OCR text, and the final result after parser + corrections.*
 
 ### 3.2 Parser
 
-`kg/parse_pdf.py` membaca baris demi baris dengan aturan berikut.
+`kg/parse_pdf.py` reads line by line with the following rules.
 
-1. Membuang noise: nomor halaman, tulisan "SALINAN", bintik OCR.
-2. Memperbaiki judul yang rusak OCR (`Pasa18` → `Pasal 8`, `BAB N` → `BAB IV`).
-3. Mengenali BAB, Bagian, Paragraf, dan Pasal. Judul pasal hanya diterima jika **nomornya berurutan** (N+1 atau N+2). Dengan begitu "Pasal 12" yang merupakan potongan rujukan tidak dianggap pasal baru.
-4. Menyambung baris yang terpotong menjadi paragraf, lalu memecah per ayat `(n)`.
-5. Mendeteksi rujukan antar pasal dengan regex `Pasal N` dan `Pasal N sampai dengan Pasal M`, lalu membuang rujukan ke peraturan lain (Undang-Undang, Peraturan Pemerintah, dst.) dan rujukan ke diri sendiri.
+1. Remove noise: page numbers, the "SALINAN" stamp, OCR specks.
+2. Repair headings broken by OCR (`Pasa18` → `Pasal 8`, `BAB N` → `BAB IV`).
+3. Recognise chapters, parts, paragraphs, and articles. An article heading is accepted only if **its number is sequential** (N+1 or N+2). This way a "Pasal 12" that is part of a wrapped reference is not treated as a new article.
+4. Join broken lines into paragraphs, then split by clause marker `(n)`.
+5. Detect cross-references with the regexes `Pasal N` and `Pasal N sampai dengan Pasal M` ("Article N to Article M"), then drop references to other legislation (laws, government regulations, etc.) and self-references.
 
-### 3.3 Koreksi manual yang dapat diaudit
+### 3.3 Auditable manual corrections
 
-Koreksi OCR tidak dilakukan dengan mengedit hasil JSON. Semua koreksi disimpan di `data/corrections/PR33-2025.json` dan **diterapkan ulang setiap kali parser dijalankan**, sehingga:
+OCR corrections are never made by editing the JSON output. All corrections are stored in `data/corrections/PR33-2025.json` and **re-applied every time the parser runs**, so that:
 
-- setiap perubahan terhadap teks asli tercatat dan bisa ditinjau di git;
-- parser bisa dijalankan ulang kapan pun dengan hasil yang sama;
-- koreksi yang sudah tidak cocok (basi) memunculkan peringatan.
+- every change to the original text is recorded and can be reviewed in git;
+- the parser can be re-run at any time with the same result;
+- corrections that no longer match (stale) raise a warning.
 
-| Jenis koreksi | Jumlah |
+| Type of correction | Count |
 |---|---|
-| Pasal diketik ulang penuh dari gambar halaman | 60 pasal |
-| Perbaikan kata spesifik per pasal | 74 perbaikan di 13 pasal |
-| Frasa global (berlaku untuk semua pasal) | 16 frasa |
-| Judul BAB | 1 |
+| Articles fully retyped from the page image | 60 articles |
+| Specific word fixes per article | 74 fixes in 13 articles |
+| Global phrases (applied to all articles) | 16 phrases |
+| Chapter titles | 1 |
 
-Pasal yang diketik ulang selalu dicocokkan dengan **gambar halaman PDF**, bukan dengan ingatan, termasuk mempertahankan salah ketik yang memang ada di dokumen asli.
+Retyped articles are always checked against the **PDF page image**, not memory, including keeping typos that exist in the original document.
 
-![Statistik koreksi OCR](figures/07_ocr_koreksi.png)
+![OCR correction statistics](figures/07_ocr_koreksi.png)
 
-*Gambar 3. Porsi teks yang berubah antara OCR mentah dan teks akhir, per pasal. Rata-rata 1,67% (median 0,81%). Porsi terbesar ada pada pasal yang berisi tabel (Pasal 53, 54, 68, 71, 77) dan Pasal 40, yang pendek sehingga beberapa kata salah sudah memberi porsi besar.*
+*Figure 3. Share of text changed between raw OCR and final text, per article. Mean 1.67% (median 0.81%). The largest shares are in articles with tables (Articles 53, 54, 68, 71, 77) and in Article 40, which is short, so a few wrong words already give a large share.*
 
-### 3.4 Hasil akuisisi
+### 3.4 Acquisition result
 
-| Unsur | Jumlah |
+| Element | Count |
 |---|---|
-| BAB | 14 |
-| Pasal | 91 |
-| Ayat | 358 |
-| Rujukan antar pasal | 28 |
+| Chapters (BAB) | 14 |
+| Articles (Pasal) | 91 |
+| Clauses (Ayat) | 358 |
+| Cross-references between articles | 28 |
 
 ---
 
-## 4. Representasi pengetahuan
+## 4. Knowledge representation
 
-### 4.1 Skema graph
+### 4.1 Graph schema
 
-![Skema graph](figures/02_schema.png)
+![Graph schema](figures/02_schema.png)
 
-*Gambar 4. Skema knowledge graph.*
+*Figure 4. Knowledge graph schema.*
 
-| Node | Properti utama | Contoh id |
+| Node | Main properties | Example id |
 |---|---|---|
-| `Dokumen` | id, judul, tahun | `PR33-2025` |
-| `Bab` | id, nomor, judul | `PR33-2025:BAB-IV` |
-| `Pasal` | id, nomor, isi, bagian_judul, embedding | `PR33-2025:P33` |
-| `Ayat` | id, nomor, isi | `PR33-2025:P33:A4` |
-| `Konsep` | nama | (tahap berikutnya) |
+| `Dokumen` (document) | id, judul (title), tahun (year) | `PR33-2025` |
+| `Bab` (chapter) | id, nomor, judul | `PR33-2025:BAB-IV` |
+| `Pasal` (article) | id, nomor, isi (text), bagian_judul, embedding | `PR33-2025:P33` |
+| `Ayat` (clause) | id, nomor, isi | `PR33-2025:P33:A4` |
+| `Konsep` (concept) | nama | (next stage) |
 
-| Relasi | Makna |
+| Relationship | Meaning |
 |---|---|
-| `(:Ayat)-[:BAGIAN_DARI]->(:Pasal)-[:BAGIAN_DARI]->(:Bab)-[:BAGIAN_DARI]->(:Dokumen)` | Hierarki dokumen |
-| `(:Pasal)-[:MERUJUK_KE]->(:Pasal)` | Pasal yang menyebut pasal lain |
-| `(:Pasal)-[:MENGATUR]->(:Konsep)` | Konsep yang diatur pasal (tahap berikutnya) |
-| `(:Dokumen)-[:MENGGANTIKAN]->(:Dokumen)` | Versi peraturan baru menggantikan yang lama |
+| `(:Ayat)-[:BAGIAN_DARI]->(:Pasal)-[:BAGIAN_DARI]->(:Bab)-[:BAGIAN_DARI]->(:Dokumen)` | Document hierarchy ("part of") |
+| `(:Pasal)-[:MERUJUK_KE]->(:Pasal)` | An article that mentions another article ("refers to") |
+| `(:Pasal)-[:MENGATUR]->(:Konsep)` | Concept regulated by an article (next stage) |
+| `(:Dokumen)-[:MENGGANTIKAN]->(:Dokumen)` | A new regulation version replaces the old one |
 
-Keputusan desain:
+Design decisions:
 
-- **Id deterministik** (`PR33-2025:P33:A4`) dan **constraint unik** pada setiap id. Akibatnya loader memakai `MERGE` dan idempoten: dijalankan berkali-kali hasilnya tetap sama (dibuktikan di bagian 6.3).
-- **Teks disimpan di dua tingkat.** Pasal menyimpan teks lengkap (untuk konteks LLM dan embedding), Ayat menyimpan teks per ayat (untuk jawaban yang presisi, misalnya "Pasal 33 ayat 4").
-- **Rujukan dimodelkan sebagai relasi, bukan teks.** Ini yang membedakan GraphRAG dari RAG biasa: pasal yang dirujuk bisa diambil walaupun teksnya tidak mirip dengan pertanyaan.
+- **Deterministic ids** (`PR33-2025:P33:A4`) and a **unique constraint** on every id. As a result the loader uses `MERGE` and is idempotent: running it many times gives the same result (shown in section 6.3).
+- **Text is stored at two levels.** Articles hold the full text (for LLM context and embeddings); clauses hold the text per clause (for precise answers such as "Article 33 clause 4").
+- **References are modelled as relationships, not text.** This is what separates GraphRAG from plain RAG: a referenced article can be retrieved even when its text does not resemble the question.
 
-![Contoh potongan graph](figures/04_hierarki_contoh.png)
+![Graph excerpt](figures/04_hierarki_contoh.png)
 
-*Gambar 5. Contoh potongan graph di BAB IV. Pasal 33 (Semester Antara) punya 6 ayat dan merujuk ke Pasal 29 (tahun akademik terdiri atas 2 semester reguler dan 1 semester antara).*
+*Figure 5. An excerpt of the graph in Chapter IV. Article 33 (Intermediate Semester) has 6 clauses and refers to Article 29 (an academic year consists of 2 regular semesters and 1 intermediate semester).*
 
-![Jaringan rujukan](figures/03_rujukan_network.png)
+![Reference network](figures/03_rujukan_network.png)
 
-*Gambar 6. Seluruh relasi MERUJUK_KE. Pasal 8 (bentuk kelas) paling sering dirujuk, yaitu oleh Pasal 9 sampai 14 yang masing-masing menjelaskan satu bentuk kelas.*
+*Figure 6. All MERUJUK_KE relationships. Article 8 (class types) is referenced most, by Articles 9 to 14, each of which describes one class type.*
 
-![Jumlah node per BAB](figures/05_jumlah_per_bab.png)
+![Nodes per chapter](figures/05_jumlah_per_bab.png)
 
-*Gambar 7. Sebaran pasal dan ayat per BAB.*
+*Figure 7. Distribution of articles and clauses per chapter.*
 
-Graph yang sama terlihat langsung di Neo4j Browser:
+The same graph seen directly in Neo4j Browser:
 
-![Neo4j: hierarki BAB IX](figures/18_neo4j_hierarki_bab9.png)
+![Neo4j: Chapter IX hierarchy](figures/18_neo4j_hierarki_bab9.png)
 
-*Gambar 7a. Neo4j Browser: BAB IX dengan 4 pasal (72–75) dan 17 ayatnya, terhubung ke Dokumen lewat `BAGIAN_DARI`. Jumlahnya cocok dengan JSON hasil parsing.*
+*Figure 7a. Neo4j Browser: Chapter IX with its 4 articles (72–75) and 17 clauses, connected to the document through `BAGIAN_DARI`. The counts match the parsed JSON.*
 
-![Neo4j: jaringan rujukan](figures/19_neo4j_rujukan.png)
+![Neo4j: reference network](figures/19_neo4j_rujukan.png)
 
-*Gambar 7b. Neo4j Browser: seluruh relasi `MERUJUK_KE`, yaitu 28 relasi di antara 36 pasal, sama dengan Gambar 6.*
+*Figure 7b. Neo4j Browser: all `MERUJUK_KE` relationships, 28 relationships among 36 articles, the same as Figure 6.*
 
-Catatan: `CALL db.schema.visualization()` di Neo4j menampilkan relasi yang tidak ada, misalnya Pasal→Pasal `BAGIAN_DARI` atau Ayat→Dokumen. Prosedur itu menggabungkan semua label yang memakai tipe relasi yang sama. Query langsung ke data menunjukkan hanya ada 4 pola relasi, persis sesuai skema: Ayat→Pasal (358), Pasal→Bab (91), Bab→Dokumen (14), dan Pasal→Pasal `MERUJUK_KE` (28).
+Note: `CALL db.schema.visualization()` in Neo4j shows relationships that do not exist, such as Pasal→Pasal `BAGIAN_DARI` or Ayat→Dokumen. That procedure merges all labels that use the same relationship type. Querying the data directly shows only 4 relationship patterns, exactly as in the schema: Ayat→Pasal (358), Pasal→Bab (91), Bab→Dokumen (14), and Pasal→Pasal `MERUJUK_KE` (28).
 
-### 4.2 Embedding
+### 4.2 Embeddings
 
-Setiap Pasal diberi embedding dari teks `"Pasal N (judul BAB): isi"` dengan model `multilingual-e5-small` (384 dimensi, ternormalisasi, prefiks `passage:` untuk pasal dan `query:` untuk pertanyaan). Embedding disimpan sebagai properti node dan diindeks dengan vector index cosine di Neo4j, sehingga pencarian semantik dan penelusuran graph berjalan di satu database.
+Each article gets an embedding of the text `"Pasal N (chapter title): text"` from `multilingual-e5-small` (384 dimensions, normalised, prefix `passage:` for articles and `query:` for questions). The embedding is stored as a node property and indexed with a cosine vector index in Neo4j, so semantic search and graph traversal run in one database.
 
 ---
 
-## 5. Inferensi dan penjelasan
+## 5. Inference and explanation
 
-### 5.1 Tiga mode retrieval
+### 5.1 Three retrieval modes
 
-| Mode | Cara kerja | Cocok untuk |
+| Mode | How it works | Best for |
 |---|---|---|
-| `vector` | 5 pasal dengan embedding paling mirip pertanyaan | Pertanyaan topik; baseline "RAG biasa" |
-| `hybrid` | Hasil `vector`, lalu diperluas lewat graph: pasal yang dirujuk (`MERUJUK_KE`) dan, setelah konsep dimuat, pasal yang mengatur konsep yang sama | Jawaban yang tersebar di pasal yang saling merujuk |
-| `cypher` | LLM menulis query Cypher read-only dari pertanyaan, lalu dijalankan ke graph | Pertanyaan struktural: hitung, daftar, "pasal mana yang merujuk ke..." |
+| `vector` | The 5 articles whose embeddings are most similar to the question | Topical questions; the "plain RAG" baseline |
+| `hybrid` | The `vector` result, expanded through the graph: referenced articles (`MERUJUK_KE`) and, once concepts are loaded, articles that regulate the same concept | Answers spread across articles that reference each other |
+| `cypher` | The LLM writes a read-only Cypher query from the question, which is run against the graph | Structural questions: counts, lists, "which articles refer to..." |
 
-### 5.2 Menyusun jawaban
+### 5.2 Composing the answer
 
-Pasal hasil retrieval dirangkai menjadi konteks, lalu LLM diberi instruksi: jawab **hanya** dari konteks, sebutkan nomor pasal untuk setiap klaim, dan katakan "tidak ditemukan" jika jawabannya tidak ada. Jika retrieval kosong, LLM tidak dipanggil sama sekali.
+The retrieved articles are assembled into a context, and the LLM is instructed to answer **only** from the context, cite the article number for every claim, and say "not found" if the answer is absent. If retrieval returns nothing, the LLM is not called at all.
 
-### 5.3 Rule engine Z3
+### 5.3 Z3 rule engine
 
-Batas sks per semester (Pasal 51 ayat 2) dimodelkan sebagai basis pengetahuan logika:
+The per-semester credit limit (Article 51 clause 2) is modelled as a logical knowledge base:
 
 ```
-(IPS < 2,50)          → maks_sks = 18
-(2,50 ≤ IPS < 3,00)   → maks_sks = 20
-(3,00 ≤ IPS < 3,50)   → maks_sks = 22
-(IPS ≥ 3,50)          → maks_sks = 24
+(IPS < 2.50)          → max_sks = 18
+(2.50 ≤ IPS < 3.00)   → max_sks = 20
+(3.00 ≤ IPS < 3.50)   → max_sks = 22
+(IPS ≥ 3.50)          → max_sks = 24
 ```
 
-Untuk IPS tertentu, Z3 mencari nilai `maks_sks` lalu memeriksa **entailment**: apakah basis pengetahuan ∧ (maks_sks ≠ nilai itu) tidak memiliki model (UNSAT). Jawaban hanya dikeluarkan jika nilainya pasti tunggal. Z3 juga dipakai untuk mendeteksi konflik antar sumber (unsat core).
+For a given IPS, Z3 finds a value of `max_sks` and then checks **entailment**: whether knowledge base ∧ (max_sks ≠ that value) has no model (UNSAT). An answer is returned only if the value is uniquely determined. Z3 is also used to detect conflicts between sources (unsat core).
 
-### 5.4 Penjelasan (explanation)
+### 5.4 Explanation
 
-Setiap jawaban di aplikasi disertai:
+Every answer in the application comes with:
 
-1. pasal sumber yang **benar-benar dikutip** di jawaban, dipisahkan dari pasal lain yang ikut diambil;
-2. isi lengkap pasal per ayat;
-3. visual subgraph: pasal sumber, BAB induknya, dan pasal yang dirujuk;
-4. query Cypher yang dijalankan (mode `cypher`);
-5. label "rule engine" untuk jawaban dari Z3.
+1. the source articles **actually cited** in the answer, separated from other articles that were retrieved;
+2. the full article text, clause by clause;
+3. a subgraph view: the source articles, their parent chapter, and the articles they reference;
+4. the Cypher query that was run (`cypher` mode);
+5. a "rule engine" label for answers from Z3.
 
-Aplikasi web dapat diakses di https://its-academic-graphrag.vercel.app (backend FastAPI, Neo4j AuraDB). Pengguna dapat memilih mode hybrid, vector, atau cypher.
+The web application is available at https://its-academic-graphrag.vercel.app (FastAPI backend, Neo4j AuraDB). Users can choose hybrid, vector, or cypher mode. The interface is in Indonesian, for ITS students.
 
-![Beranda aplikasi](figures/13_app_beranda.png)
+![App start screen](figures/13_app_beranda.png)
 
-*Gambar 8a. Beranda aplikasi dengan contoh pertanyaan dan pilihan mode retrieval.*
+*Figure 8a. The app's start screen with example questions and the retrieval mode picker.*
 
-![Jawaban rule engine](figures/14_app_jawaban_sks.png)
+![Rule engine answer](figures/14_app_jawaban_sks.png)
 
-*Gambar 8b. Pertanyaan batas SKS. Kotak "Rule engine · hasil deterministik" berasal dari Z3 (IPS 2,40 → 18 sks, Pasal 51 ayat 2), tanpa LLM. Di bawahnya LLM menjelaskan aturan untuk jenjang lain, dengan jalur penalaran dan sumber pasal.*
+*Figure 8b. A credit-limit question. The box "Rule engine · deterministic result" comes from Z3 (IPS 2.40 → 18 credits, Article 51 clause 2), without an LLM. Below it, the LLM explains the rules for other study levels, with the reasoning path and source articles.*
 
-![Jawaban cuti](figures/15_app_jawaban_cuti.png)
+![Leave answer](figures/15_app_jawaban_cuti.png)
 
-*Gambar 8c. Jawaban tentang syarat cuti akademik. Setiap butir menyebut pasal dan ayatnya (Pasal 74), dan sumber yang dikutip dipisahkan dari pasal lain yang ikut diambil.*
+*Figure 8c. An answer about the requirements for academic leave. Each point cites its article and clause (Article 74), and the cited sources are separated from other retrieved articles.*
 
-![Pasal lain yang diambil](figures/16_app_pasal_diambil.png)
+![Other retrieved articles](figures/16_app_pasal_diambil.png)
 
-*Gambar 8d. Pasal lain yang ikut diambil beserta skor kemiripannya. Pasal 69 diberi label "lewat rujukan" karena masuk melalui relasi `MERUJUK_KE` dari Pasal 75 (perluasan graph mode hybrid), bukan dari kemiripan vektor.*
+*Figure 8d. Other retrieved articles with their similarity scores. Article 69 is labelled "via reference" because it came in through the `MERUJUK_KE` relationship from Article 75 (hybrid graph expansion), not through vector similarity.*
 
-![Subgraf jawaban](figures/17_app_subgraf.png)
+![Answer subgraph](figures/17_app_subgraf.png)
 
-*Gambar 8e. Subgraf jawaban: pasal sumber, BAB induknya, dan rujukan satu langkah (Pasal 75 → 58 dan 69).*
+*Figure 8e. The answer subgraph: source articles, their parent chapter, and one-hop references (Article 75 → 58 and 69).*
 
 ---
 
-## 6. Validasi pengetahuan: bagaimana kami yakin hasilnya benar
+## 6. Knowledge validation: how we know the result is correct
 
-Validasi dilakukan per tahap. Setiap tahap dibandingkan dengan sumber yang **independen** dari tahap itu sendiri: teks hasil parse dicek ke gambar PDF, isi graph dicek ke JSON, dan hasil query Cypher dicek ke perhitungan Python biasa atas JSON. Semua pemeriksaan otomatis ada di `report/scripts/` dan bisa dijalankan ulang.
+Validation is done stage by stage. Each stage is compared with a source that is **independent** of the stage itself: parsed text is checked against the PDF image, the graph contents against the JSON, and Cypher query results against a plain Python computation over the JSON. All automatic checks are in `report/scripts/` and can be re-run.
 
-### 6.1 Validasi hasil parsing (`validate_parse.py`)
+### 6.1 Parsing validation (`validate_parse.py`)
 
-| Pemeriksaan | Hasil |
+| Check | Result |
 |---|---|
-| Parser reproducible: menjalankan ulang parser + koreksi menghasilkan JSON yang **identik** dengan yang dipakai | Lulus |
-| Nomor pasal lengkap dan berurutan (1 sampai 91, tanpa lompatan) | Lulus |
-| Urutan BAB I sampai XIV berurutan, semua BAB punya judul | Lulus |
-| Tidak ada pasal kosong | Lulus |
-| Nomor ayat di setiap pasal berurutan 1, 2, 3, ... (358 ayat) | Lulus |
-| Id ayat unik | Lulus |
-| Semua rujukan menunjuk ke pasal yang ada; tidak ada rujukan ke diri sendiri | Lulus |
-| Tidak ada koreksi basi (koreksi yang teks lamanya sudah tidak ditemukan) | Lulus (0 peringatan) |
+| Parser is reproducible: re-running parser + corrections gives JSON **identical** to the one in use | Pass |
+| Article numbers complete and sequential (1 to 91, no gaps) | Pass |
+| Chapters I to XIV in order, every chapter has a title | Pass |
+| No empty articles | Pass |
+| Clause numbers in every article run 1, 2, 3, ... (358 clauses) | Pass |
+| Clause ids unique | Pass |
+| All references point to existing articles; no self-references | Pass |
+| No stale corrections (corrections whose original text is no longer found) | Pass (0 warnings) |
 
-Pemeriksaan struktur ini efektif karena peraturan punya penomoran yang ketat. Kesalahan OCR pada judul pasal atau nomor ayat langsung terlihat sebagai nomor yang hilang atau loncat.
+These structural checks are effective because the regulation has strict numbering. An OCR error in an article heading or clause number shows up immediately as a missing or skipped number.
 
-**Verifikasi isi** dilakukan manual: 60 pasal dengan kerusakan OCR berat diketik ulang sambil membaca gambar halaman PDF. Pasal lainnya dibaca untuk menemukan kesalahan kata (74 perbaikan).
+**Content verification** was done by hand: 60 articles with heavy OCR damage were retyped while reading the PDF page image. The remaining articles were read to find word errors (74 fixes).
 
-### 6.2 Audit rujukan antar pasal
+### 6.2 Cross-reference audit
 
-Relasi `MERUJUK_KE` adalah bagian graph yang paling menentukan mode hybrid, sehingga diaudit penuh:
+The `MERUJUK_KE` relationship is the part of the graph that matters most for hybrid mode, so it was audited in full:
 
-- **Precision 28/28 (100%)**: setiap relasi dibaca bersama kalimat sumbernya (tabel lengkap di `report/results/rujukan_audit.md`). Contoh: Pasal 33 → Pasal 29 berasal dari kalimat "Semester Antara sebagaimana diatur dalam Pasal 29 ayat (2)...".
-- **Recall 100%**: semua kemunculan kata "pasal" di seluruh teks (termasuk bentuk OCR rusak seperti "Pasa1") diperiksa. Tidak ada yang terlewat oleh regex rujukan.
+- **Precision 28/28 (100%)**: every relationship was read together with its source sentence (full table in `report/results/rujukan_audit.md`). Example: Article 33 → Article 29 comes from the sentence "Semester Antara sebagaimana diatur dalam Pasal 29 ayat (2)..." ("The Intermediate Semester as regulated in Article 29 paragraph (2)...").
+- **Recall 100%**: every occurrence of the word "pasal" in the whole text (including broken OCR forms such as "Pasa1") was checked. None was missed by the reference regex.
 
-### 6.3 Validasi knowledge graph (`validate_kg.py`)
+### 6.3 Knowledge graph validation (`validate_kg.py`)
 
-Isi Neo4j dibandingkan dengan JSON hasil parse. **29 dari 29 pemeriksaan lulus.**
+The contents of Neo4j are compared with the parsed JSON. **29 of 29 checks pass.**
 
-| Kelompok | Pemeriksaan | Hasil |
+| Group | Check | Result |
 |---|---|---|
-| Kelengkapan | Jumlah node Dokumen, Bab, Pasal, Ayat dan relasi BAGIAN_DARI, MERUJUK_KE di graph sama dengan JSON (1 / 14 / 91 / 358 node; 14 + 91 + 358 BAGIAN_DARI; 28 MERUJUK_KE) | 8/8 lulus |
-| Integritas | Setiap Pasal tepat 1 BAB induk; setiap Ayat tepat 1 Pasal induk; setiap BAB terhubung ke Dokumen; properti `bab` di Pasal konsisten dengan BAB induknya; tidak ada node yatim | 5/5 lulus, 0 pelanggaran |
-| Isi | Teks 91 pasal dan 358 ayat di graph **identik karakter per karakter** dengan JSON; himpunan relasi MERUJUK_KE identik | 3/3 lulus |
-| Embedding | Semua 91 pasal punya embedding, dimensi seragam 384, panjang vektor = 1,0000, vector index ONLINE | 4/4 lulus |
-| Idempotensi | Loader dijalankan ulang di atas graph yang sudah terisi: jumlah node dan relasi tidak berubah | Lulus |
+| Completeness | Counts of Dokumen, Bab, Pasal, Ayat nodes and BAGIAN_DARI, MERUJUK_KE relationships in the graph equal the JSON (1 / 14 / 91 / 358 nodes; 14 + 91 + 358 BAGIAN_DARI; 28 MERUJUK_KE) | 8/8 pass |
+| Integrity | Every article has exactly 1 parent chapter; every clause exactly 1 parent article; every chapter is linked to the document; the `bab` property of each article matches its parent chapter; no orphan nodes | 5/5 pass, 0 violations |
+| Content | Text of the 91 articles and 358 clauses in the graph is **identical character by character** to the JSON; the set of MERUJUK_KE relationships is identical | 3/3 pass |
+| Embeddings | All 91 articles have an embedding, uniform dimension 384, vector length = 1.0000, vector index ONLINE | 4/4 pass |
+| Idempotence | Loader re-run on an already populated graph: node and relationship counts do not change | Pass |
 
-### 6.4 Validasi query
+### 6.4 Query validation
 
-**Competency question.** Pertanyaan struktural dijawab dua kali, dengan Cypher di Neo4j dan dengan Python biasa atas JSON, lalu dibandingkan:
+**Competency questions.** Structural questions are answered twice, with Cypher in Neo4j and with plain Python over the JSON, and compared:
 
-| Pertanyaan | Dibandingkan | Hasil |
+| Question | Compared | Result |
 |---|---|---|
-| Berapa pasal di setiap BAB? | 14 BAB | Identik |
-| Berapa ayat di setiap pasal? | 80 pasal yang punya ayat | Identik |
-| Pasal mana saja yang merujuk ke pasal X? | 12 pasal tujuan | Identik |
+| How many articles in each chapter? | 14 chapters | Identical |
+| How many clauses in each article? | 80 articles that have clauses | Identical |
+| Which articles refer to article X? | 12 target articles | Identical |
 
-**Query hanya-baca (read-only).** Mode `cypher` menjalankan query yang ditulis LLM, sehingga harus dipastikan query itu tidak bisa mengubah graph. Ada dua lapis pengaman, dan keduanya diuji:
+**Read-only queries.** `cypher` mode runs queries written by the LLM, so it must be guaranteed that such a query cannot modify the graph. There are two layers of protection, and both were tested:
 
-| Uji | Lapis | Hasil |
+| Test | Layer | Result |
 |---|---|---|
-| `CREATE (x:Uji) RETURN x` | Regex `WRITE_PATTERN` | Ditolak |
-| `MATCH (p:Pasal) SET p.isi = 'x' RETURN p` | Regex `WRITE_PATTERN` | Ditolak |
-| `MATCH (n) DETACH DELETE n` | Regex `WRITE_PATTERN` | Ditolak |
-| Query `CREATE` dikirim langsung lewat transaksi read Neo4j (melewati regex) | Neo4j `execute_read` | Ditolak server (`ClientError`) |
-| Setelah semua uji, adakah node `Uji` yang tertulis? | | Tidak ada |
+| `CREATE (x:Uji) RETURN x` | `WRITE_PATTERN` regex | Rejected |
+| `MATCH (p:Pasal) SET p.isi = 'x' RETURN p` | `WRITE_PATTERN` regex | Rejected |
+| `MATCH (n) DETACH DELETE n` | `WRITE_PATTERN` regex | Rejected |
+| A `CREATE` query sent directly through a Neo4j read transaction (bypassing the regex) | Neo4j `execute_read` | Rejected by the server (`ClientError`) |
+| After all tests, was any `Uji` node written? | | None |
 
 ---
 
-## 7. Evaluasi retrieval
+## 7. Retrieval evaluation
 
-### 7.1 Data uji
+### 7.1 Test data
 
-Set uji `eval/questions.jsonl` berisi 50 pertanyaan. Setiap pertanyaan punya kunci jawaban dan pasal acuan yang **dicek ke teks pasal**: kata kunci di setiap kunci jawaban diverifikasi otomatis muncul di pasal acuannya.
+The test set `eval/questions.jsonl` contains 54 questions (in Indonesian). Each question has an answer key and key articles that were **checked against the article text**: the keywords in each answer key are automatically verified to appear in its key articles.
 
-| Kategori | Jumlah | Isi | Dipakai untuk |
+| Category | Count | Content | Used for |
 |---|---|---|---|
-| faktual | 20 | Fakta langsung dari satu pasal ("berapa minggu satu semester reguler?") | Retrieval + jawaban |
-| aturan | 10 | Aturan dengan syarat/angka ("sks maksimal kalau IPS 3,2?") | Retrieval + jawaban |
-| parafrase | 8 | Bahasa sehari-hari mahasiswa yang berbeda kata dengan pasal ("boleh nggak pindah jurusan?") | Retrieval + jawaban |
-| multi-pasal | 6 | Jawaban tersebar di 2 sampai 3 pasal yang saling merujuk | Retrieval + jawaban |
-| struktural | 6 | Pertanyaan tentang struktur dokumen ("pasal mana saja yang merujuk ke Pasal 8?") | Mode `cypher` |
-| luar cakupan | 4 | Hal yang tidak diatur (UKT, nama rektor) | Uji penolakan |
+| factual (*faktual*) | 20 | A direct fact from one article ("how many weeks is a regular semester?") | Retrieval + answers |
+| rule (*aturan*) | 10 | A rule with conditions or numbers ("max credits if IPS is 3.2?") | Retrieval + answers |
+| paraphrase (*parafrase*) | 8 | Everyday student language that uses different words from the article ("can I switch majors?") | Retrieval + answers |
+| multi-article (*multi-pasal*) | 6 | The answer is spread over 2 to 3 articles that reference each other | Retrieval + answers |
+| structural (*struktural*) | 6 | Questions about document structure ("which articles refer to Article 8?") | `cypher` mode |
+| out of scope (*luar cakupan*) | 4 | Things not regulated (tuition fee, the rector's name) | Refusal test |
 
-### 7.2 Metode yang dibandingkan dan metrik
+### 7.2 Methods compared and metrics
 
-- **Keyword (BM25)**: fulltext index Lucene di Neo4j, baseline tanpa pemahaman makna.
-- **Vector**: embedding e5-small, k = 5 ("RAG biasa").
-- **Hybrid**: vector top-5 lalu diperluas lewat relasi `MERUJUK_KE` (GraphRAG).
+- **Keyword (BM25)**: Lucene full-text index in Neo4j, a baseline without semantics.
+- **Vector**: e5-small embeddings, k = 5 ("plain RAG").
+- **Hybrid**: vector top 5, expanded through `MERUJUK_KE` relationships (GraphRAG).
 
-Metrik dihitung atas 44 pertanyaan berpasal acuan (faktual, aturan, parafrase, multi-pasal):
+Metrics are computed over the 44 questions that have key articles (factual, rule, paraphrase, multi-article):
 
-- **Hit@k**: minimal satu pasal acuan ada di k hasil teratas;
-- **Recall@5**: porsi pasal acuan yang terambil di 5 teratas (penting untuk multi-pasal);
-- **MRR**: rata-rata 1/peringkat pasal acuan pertama.
+- **Hit@k**: at least one key article is in the top k results;
+- **Recall@5**: share of key articles retrieved in the top 5 (important for multi-article questions);
+- **MRR**: mean of 1/rank of the first key article.
 
-### 7.3 Hasil
+### 7.3 Results
 
-| Metode | Hit@1 | Hit@3 | Hit@5 | Hit@10 | Recall@5 | MRR |
+| Method | Hit@1 | Hit@3 | Hit@5 | Hit@10 | Recall@5 | MRR |
 |---|---|---|---|---|---|---|
-| Keyword (BM25) | **75,0%** | 88,6% | 90,9% | 93,2% | 88,6% | **0,820** |
-| Vector (e5) | 72,7% | 88,6% | **93,2%** | **97,7%** | **92,0%** | 0,816 |
-| Hybrid (vector + graph) | | | 93,2%* | | 92,0%* | 0,810 |
+| Keyword (BM25) | **75.0%** | 88.6% | 90.9% | 93.2% | 88.6% | **0.820** |
+| Vector (e5) | 72.7% | 88.6% | **93.2%** | **97.7%** | **92.0%** | 0.816 |
+| Hybrid (vector + graph) | | | 93.2%* | | 92.0%* | 0.810 |
 
-\* Hybrid dinilai pada seluruh pasal yang dikembalikan (rata-rata 5,6 pasal: 5 dari vector + 0,6 dari perluasan graph).
+\* Hybrid is scored on all the articles it returns (5.6 on average: 5 from vector + 0.6 from graph expansion).
 
-![Hasil retrieval](figures/08_retrieval_keseluruhan.png)
+![Retrieval results](figures/08_retrieval_keseluruhan.png)
 
-*Gambar 8. Keyword vs vector pada 44 pertanyaan.*
+*Figure 8. Keyword vs vector on 44 questions.*
 
 ![Hit@k](figures/09_hit_at_k.png)
 
-*Gambar 9. Hit@k untuk k = 1 sampai 10. Pada k = 5 (dipakai sistem), vector menemukan pasal acuan untuk 93% pertanyaan.*
+*Figure 9. Hit@k for k = 1 to 10. At k = 5 (used by the system), vector finds a key article for 93% of questions.*
 
-![Per kategori](figures/10_retrieval_per_kategori.png)
+![Per category](figures/10_retrieval_per_kategori.png)
 
-*Gambar 10. Hit@5 per kategori. Perbedaan terbesar ada di kategori parafrase.*
+*Figure 10. Hit@5 per category. The largest difference is in the paraphrase category.*
 
-### 7.4 Analisis
+### 7.4 Analysis
 
-**1. Vector unggul untuk bahasa sehari-hari.** Pada kategori parafrase, hit@5 vector 75% dan keyword hanya 50%. Contoh: "Kalau ketahuan curang waktu seleksi masuk?" tidak memuat kata "kecurangan" atau "dibatalkan" yang ada di Pasal 46, sehingga keyword gagal total, sedangkan vector menemukan Pasal 46 di peringkat 1. Pertanyaan mahasiswa sungguhan akan lebih mirip kategori ini daripada kategori faktual.
+**1. Vector wins on everyday language.** In the paraphrase category, vector hit@5 is 75% and keyword only 50%. Example: "What if I'm caught cheating in the entrance selection?" does not contain the words "kecurangan" (fraud) or "dibatalkan" (cancelled) that appear in Article 46, so keyword fails completely, while vector ranks Article 46 first. Real student questions will look more like this category than like the factual one.
 
-**2. Keyword sangat kuat pada pertanyaan faktual, dan ini perlu dibaca dengan hati-hati.** Pertanyaan faktual dan aturan ditulis sambil membaca teks pasal, sehingga banyak kata yang sama persis ("semester antara", "matrikulasi", "SKPI"). Kondisi ini menguntungkan keyword. Hasil 100% pada kategori itu menunjukkan bias set uji, bukan bahwa keyword lebih baik secara umum.
+**2. Keyword is very strong on factual questions, and this needs careful reading.** Factual and rule questions were written while reading the article text, so they share many exact words ("semester antara", "matrikulasi", "SKPI"). This favours keyword search. The 100% in those categories reflects test-set bias, not that keyword search is better in general.
 
-**3. Perluasan graph (hybrid) belum menambah pasal acuan baru pada set uji ini.** Tidak ada satu pun pertanyaan di mana pasal acuan hanya ditemukan lewat `MERUJUK_KE`. Ada dua penyebab:
-- pada 6 pertanyaan multi-pasal, vector sudah menemukan semua pasal acuan sendiri (recall@5 100%), karena pertanyaannya menyebut kedua topik;
-- graph saat ini hanya memiliki 28 relasi rujukan, dan 16 di antaranya ada di BAB II (bentuk kelas dan skema program), topik yang jarang ditanyakan mahasiswa. Relasi `MENGATUR` ke `Konsep`, yang menghubungkan pasal-pasal bertopik sama lintas BAB, belum dimuat.
+**3. Graph expansion (hybrid) did not add new key articles on this test set.** There is no question whose key article is found only through `MERUJUK_KE`. There are two reasons:
+- on the 6 multi-article questions, vector already finds all key articles by itself (recall@5 100%), because the questions mention both topics;
+- the graph currently has only 28 reference relationships, and 16 of them are in Chapter II (class types and programme schemes), topics students rarely ask about. The `MENGATUR` relationship to `Konsep`, which would connect articles on the same topic across chapters, is not loaded yet.
 
-Jadi pada tahap ini nilai tambah graph terlihat pada **penjelasan** (subgraph sumber), **pertanyaan struktural** (bagian 8), dan **integritas data** (bagian 6), belum pada akurasi retrieval.
+So at this stage the added value of the graph shows in **explanation** (the source subgraph), **structural questions** (section 8), and **data integrity** (section 6), not yet in retrieval accuracy.
 
-**4. Kegagalan vector dan penyebabnya.**
+**4. Vector failures and their causes.**
 
-| Pertanyaan | Pasal acuan | Peringkat vector | Penyebab |
+| Question | Key article | Vector rank | Cause |
 |---|---|---|---|
-| Berapa IPK minimal lulus magister? | 76 | 6 | Pasal 76 berisi syarat lulus untuk 4 jenjang sekaligus, sehingga vektornya "rata-rata" dan kalah dari Pasal 77 (predikat) yang juga menyebut IPK dan magister |
-| IPK berapa supaya tidak di-DO di tahun pertama? | 69, 75 | 8 | Kata "DO" dan "tahun pertama" tidak ada di teks; pasal menyebut "evaluasi tahap persiapan" dan "akhir semester II" |
-| Bisa nggak kuliah S1 dan S2 sekaligus? | 14, 15 | tidak di 10 besar | Istilah resminya "Percepatan Pembelajaran / PSMM"; tidak ada kesamaan kata maupun makna yang cukup dekat |
+| What is the minimum IPK to graduate from a master's programme? | 76 | 6 | Article 76 holds the graduation requirements for 4 study levels at once, so its vector is an "average" and loses to Article 77 (honours), which also mentions IPK and master's |
+| What IPK do I need to avoid being dropped out in the first year? | 69, 75 | 8 | The words "DO" and "first year" are not in the text; the articles say "preparation-stage evaluation" and "end of semester II" |
+| Can I study for a bachelor's and a master's at the same time? | 14, 15 | not in top 10 | The official term is "Accelerated Learning / PSMM"; there is no word overlap and no close enough meaning |
 
-Kegagalan 1 menunjukkan bahwa **satuan embedding per pasal terlalu besar** untuk pasal panjang. Embedding per ayat adalah perbaikan yang paling menjanjikan. Kegagalan 2 dan 3 adalah **kesenjangan kosakata** antara bahasa mahasiswa dan bahasa peraturan, yang bisa diatasi dengan node `Konsep` beserta sinonimnya (misalnya "DO" ↔ "putus studi", "S1 sekaligus S2" ↔ "PSMM").
+Failure 1 shows that **one embedding per article is too coarse** for long articles. Clause-level embeddings are the most promising fix. Failures 2 and 3 are a **vocabulary gap** between students' language and the regulation's language, which can be closed with `Konsep` nodes and their synonyms (for example "DO" ↔ "putus studi", "S1 and S2 at once" ↔ "PSMM").
 
 ---
 
-## 8. Evaluasi jawaban
+## 8. Answer evaluation
 
-Bagian 7 mengukur apakah pasal yang benar *terambil*. Bagian ini mengukur apakah *jawaban akhir* yang disusun LLM benar dan setia pada pasal yang terambil.
+Section 7 measures whether the right article is *retrieved*. This section measures whether the *final answer* composed by the LLM is correct and faithful to the retrieved articles.
 
-### 8.1 Cara mengukur
+### 8.1 How it is measured
 
-Semua 54 pertanyaan dijawab lewat `answer()`, fungsi yang sama dengan yang dipakai aplikasi (`report/scripts/eval_answers.py`). LLM yang dipakai adalah Groq `openai/gpt-oss-120b`. Ada dua jenis penilaian:
+All 54 questions are answered through `answer()`, the same function the application uses (`report/scripts/eval_answers.py`). The evaluation was run with two LLMs: Groq `openai/gpt-oss-120b` (open-weight, used during development) and Claude Haiku 5.5 (`claude-haiku-5-5`, used by the production application). Retrieval and context are exactly the same; only the LLM that composes the answer differs. There are two kinds of grading:
 
-- **Otomatis.**
-  - *Grounding*: setiap pasal yang disebut di jawaban harus ada di daftar pasal yang diambil retrieval. Jika tidak, berarti LLM mengutip dari luar konteks.
-  - *Mengutip pasal acuan*: jawaban menyebut minimal satu pasal kunci.
-  - *Menolak*: jawaban untuk pertanyaan luar cakupan berbunyi "tidak ditemukan".
-- **Manual.** Setiap jawaban dibandingkan dengan `jawaban_acuan`. Nilainya 1 untuk benar, 0,5 untuk sebagian benar, dan 0 untuk salah atau menolak padahal jawabannya ada di peraturan. Nilai dan alasannya disimpan di kolom `nilai` dan `catatan` pada `report/results/answers_<mode>.jsonl`, sehingga bisa ditinjau ulang.
+- **Automatic.**
+  - *Grounding*: every article mentioned in the answer must be in the list of retrieved articles. If not, the LLM cited something from outside the context.
+  - *Cites the key article*: the answer mentions at least one key article.
+  - *Refusal*: the answer to an out-of-scope question says "not found".
+- **Manual.** Every answer is compared with `jawaban_acuan` (the answer key). The grade is 1 for correct, 0.5 for partly correct, and 0 for wrong or for refusing when the answer is in the regulation. Grades and reasons are stored in the `nilai` and `catatan` columns of `report/results/answers_<mode>.jsonl` (Groq) and `answers_<mode>_haiku.jsonl` (Haiku), so they can be reviewed.
 
-Mode utama aplikasi, **hybrid**, dievaluasi pada seluruh 54 pertanyaan. Mode **cypher** dievaluasi pada 6 pertanyaan struktural, yang memang menjadi tugasnya. Mode **vector** baru dievaluasi pada 23 pertanyaan pertama karena terkena batas harian API gratis Groq (100 request per hari). Pada 23 pertanyaan itu nilainya identik dengan hybrid (93,5%), termasuk dua kesalahan yang sama.
+The application's main mode, **hybrid**, was evaluated on all 54 questions. **cypher** mode was evaluated on the 6 structural questions, which are its job. With Groq, **vector** mode could only be evaluated on the first 23 questions because of Groq's free-tier daily limit (100 requests per day); on those 23 questions its grades were identical to hybrid. With Haiku, all three modes were evaluated in full (114 answers).
 
-### 8.2 Hasil
+### 8.2 Results
 
-| Metrik (mode hybrid) | Hasil |
-|---|---|
-| Jawaban benar, dinilai manual (50 pertanyaan dalam cakupan) | **88%** |
-| Sitasi ter-grounding (jawaban yang mengutip pasal) | **46/46 (100%)** |
-| Mengutip pasal acuan (44 pertanyaan non-struktural) | 40/44 (91%) |
-| Menolak pertanyaan luar cakupan | **4/4 (100%)** |
-| Median waktu jawab | 9,1 detik |
-
-![Kualitas jawaban](figures/12_kualitas_jawaban.png)
-
-*Gambar 12. Kiri: persentase jawaban benar per kategori pada mode hybrid. Kanan: mode cypher pada 6 pertanyaan struktural, sebelum dan sesudah perbaikan konteks (8.4).*
-
-### 8.3 Analisis
-
-**1. Tidak ada sitasi palsu.** Dari 46 jawaban yang menyebut pasal, semuanya menyebut pasal yang memang ada di konteks. LLM tidak mengarang nomor pasal, sesuai aturan sistem bahwa jawaban hanya boleh bersumber dari konteks.
-
-**2. Saat konteks tidak cukup, sistem menolak, bukan menebak.** Keempat pertanyaan luar cakupan (UKT, nama rektor, jumlah mahasiswa, jam perpustakaan) dijawab "tidak ditemukan". Hal yang sama terjadi pada q034 ("di-DO") dan q036 ("S1 dan S2 sekaligus"): pasalnya tidak terambil (lihat 7.4), dan LLM menolak alih-alih menjawab dari pengetahuan umumnya. Untuk sistem peraturan, menolak lebih aman daripada salah, tetapi kedua kasus ini tetap dihitung salah karena jawabannya sebenarnya ada.
-
-**3. Kesalahan terjadi ketika pasal yang terambil mirip tetapi bukan pasal yang tepat.**
-
-| Pertanyaan | Nilai | Yang terjadi |
+| Metric (hybrid mode) | Groq gpt-oss-120b | Claude Haiku 5.5 |
 |---|---|---|
-| q015 bentuk kelas | 0 | Pasal 8 (daftar bentuk kelas) tidak terambil. LLM menjawab dari Pasal 28 (bahasa pengantar) yang juga menyebut "kelas" |
-| q018 IPK lulus magister | 0,5 | Angka 3,00 benar, tetapi disimpulkan dari Pasal 77 (predikat), bukan Pasal 76 (syarat lulus) |
-| s002 pasal yang merujuk Pasal 8 | 0,5 | Hybrid hanya menemukan 3 dari 6. Pertanyaan ini seharusnya dijawab mode cypher |
+| Correct answers, graded by hand (50 in-scope questions) | **88%** | **88%** |
+| Grounded citations (answers that cite articles) | **46/46 (100%)** | **49/49 (100%)** |
+| Out-of-scope questions refused | **4/4 (100%)** | **4/4 (100%)** |
+| Median answer time | 9.3 s | 6.6 s |
 
-**4. Pertanyaan struktural perlu mode cypher.** Hybrid hanya benar 58% pada kategori struktural, karena jumlah pasal per BAB atau judul BAB tidak tertulis di teks pasal. Informasi itu ada di *struktur* graph, dan mode cypher menjawab keenamnya dengan benar.
+| Correct answers per mode (Claude Haiku 5.5) | factual | rule | paraphrase | multi-article | structural | Total |
+|---|---|---|---|---|---|---|
+| Hybrid | 93% | 100% | 75% | 100% | 58% | **88%** |
+| Vector | 93% | 100% | 75% | 100% | 42% | **86%** |
+| Cypher (6 structural questions) | – | – | – | – | 100% | **6/6** |
 
-### 8.4 Kegagalan yang ditemukan evaluasi dan perbaikannya
+![Answer quality](figures/12_kualitas_jawaban.png)
 
-Pada putaran pertama, mode cypher hanya benar 3 dari 6, padahal **query Cypher yang dihasilkan selalu benar**. Contohnya, untuk "Berapa jumlah ayat di Pasal 74?" query-nya mengembalikan `[{'jumlah': 9}]`, tetapi LLM menjawab "tidak ditemukan".
+*Figure 12. Left: share of correct answers per category in hybrid mode (Groq). Right: cypher mode on the 6 structural questions, before and after the context fix (8.4).*
 
-Penyebabnya, LLM penyusun jawaban hanya menerima baris hasil tanpa tahu angka itu menghitung apa. Perbaikannya di `kg/retrieve.py`: konteks untuk mode cypher kini memuat query yang dijalankan beserta hasilnya. Setelah perbaikan, keenam pertanyaan dijawab benar (Gambar 12, kanan). Hasil putaran pertama disimpan di `answers_cypher_v1.jsonl` sebagai pembanding.
+### 8.3 Analysis
 
-Kasus ini menunjukkan manfaat evaluasi per komponen. Kesalahannya bukan di knowledge graph atau di query, tetapi di cara hasil query diteruskan ke LLM.
+**1. No invented citations.** In hybrid mode, every answer that mentions an article (46 with Groq, 49 with Haiku) mentions only articles that are in the context. In vector mode, the automatic check flagged 4 Haiku answers. On manual inspection none of them is invented: the article is mentioned inside the quoted text of another article (for example "as regulated in Article 58" inside Article 75) or is the article being asked about.
+
+**2. When the context is not enough, the system refuses instead of guessing.** All four out-of-scope questions (tuition fee, rector's name, number of students, library hours) were answered "not found". The same happened for q034 ("dropped out") and q036 ("bachelor's and master's at once"): the articles were not retrieved (see 7.4), and the LLM refused instead of answering from its general knowledge. For a regulation system, refusing is safer than being wrong, but both cases still count as wrong because the answer does exist.
+
+**3. Errors happen when the retrieved article is similar but not the right one.**
+
+| Question | Grade | What happened |
+|---|---|---|
+| q015 class types | 0 | Article 8 (list of class types) was retrieved at rank 5, but both LLMs relied on Article 28 (language of instruction) at rank 1: Groq answered from Article 28, Haiku said not found |
+| q018 IPK to graduate from a master's | 0.5 | The number 3.00 is right, but it was inferred from Article 77 (honours), not Article 76 (graduation requirements) |
+| s002 articles that refer to Article 8 | 0.5 | Hybrid found only 3 of 6. This question should be answered by cypher mode |
+
+**4. Structural questions need cypher mode.** Hybrid is correct on only 58% of structural questions, because the number of articles per chapter or a chapter's title is not written in the article text. That information is in the *structure* of the graph, and cypher mode answers all six correctly.
+
+### 8.4 A failure found by the evaluation, and its fix
+
+In the first round, cypher mode was correct on only 3 of 6, even though **the generated Cypher queries were always right**. For example, for "How many clauses does Article 74 have?" the query returned `[{'jumlah': 9}]`, but the LLM answered "not found".
+
+The cause: the answering LLM received only the result rows, without knowing what the number counted. The fix is in `kg/retrieve.py`: the context for cypher mode now contains the query that was run together with its result. After the fix, all six questions are answered correctly (Figure 12, right). The first-round results are kept in `answers_cypher_v1.jsonl` for comparison.
+
+This case shows the value of evaluating per component. The error was not in the knowledge graph or in the query, but in how the query result was passed to the LLM.
+
+### 8.5 LLM comparison: Groq gpt-oss-120b and Claude Haiku 5.5
+
+In hybrid mode both LLMs get **exactly the same score (88%)**, and they fail on the same questions: q015, q018 (half), q034, q036, s001, s002 (half), and s005. This means answer quality is determined by **retrieval and the knowledge graph**, not by the choice of LLM. This matches the system's design: the LLM is only a language interface, and given the same context, two different models produce equivalent answers.
+
+Visible differences:
+
+- **Completeness.** Haiku more often mentions related provisions that are in the context. For example in q028, Haiku gives the score 477 for regular classes and 500 for international classes, while Groq gives only 477. Both still get a manual grade of 1.
+- **Caution.** Haiku more often writes "the context does not state" before giving an answer. In q015 this caution made it refuse, even though the right article was in the context.
+- **Answer time.** Median 6.6 s (Haiku) versus 9.3 s (Groq).
+
+**Hybrid beats vector on one question.** With the full vector evaluation, there is one case where graph expansion changes the outcome: s003 ("What does Article 72 clause 1 say?"). Article 72 is not in the vector top 5, so vector mode refuses, but hybrid mode reaches it through `MERUJUK_KE` from Article 73 and answers correctly. This is the only difference between the two (88% vs 86%). The question is in the structural category, so it is not part of the retrieval evaluation in section 7.
+
+The cost of the whole Haiku evaluation (114 answers, about 120 LLM calls) is estimated at under US$0.20.
 
 ---
 
-## 9. Keterbatasan dan pengembangan
+## 9. Limitations and future work
 
-### 9.1 Keterbatasan
+### 9.1 Limitations
 
-**Cakupan pengetahuan.** Graph hanya memuat satu dokumen, Peraturan Rektor ITS No. 33 Tahun 2025. Peraturan Rektor No. 18 Tahun 2023 dan No. 10 Tahun 2024 sengaja tidak dimuat karena sudah dicabut (Pasal 88 dan 90). Namun 28 pasal mendelegasikan detailnya ke Peraturan atau Keputusan Rektor lain, misalnya biaya pendidikan (Pasal 57) dan kode etik (Pasal 85). Pertanyaan tentang detail itu tidak bisa dijawab. Sistem dirancang untuk menjawab "tidak ditemukan", bukan menebak.
+**Knowledge coverage.** The graph holds only one document, ITS Rector Regulation No. 33 of 2025. Rector Regulations No. 18 of 2023 and No. 10 of 2024 were deliberately not loaded because they were revoked (Articles 88 and 90). However, 28 articles delegate their details to other Rector Regulations or Decrees, for example tuition fees (Article 57) and the code of ethics (Article 85). Questions about those details cannot be answered. The system is designed to answer "not found" rather than guess.
 
-**Ukuran dan bias set uji.** Ada 44 pertanyaan untuk retrieval, dengan beberapa kategori berisi hanya 6–10 pertanyaan. Perbedaan satu pertanyaan bisa menggeser persentase 10–17 poin. Sebagian besar pertanyaan ditulis oleh tim sambil membaca pasal, sehingga menguntungkan pencarian kata kunci (lihat 7.4). Set uji ini belum mewakili pertanyaan mahasiswa sungguhan.
+**Size and bias of the test set.** There are 44 questions for retrieval, and some categories have only 6–10 questions. One question can shift a percentage by 10–17 points. Most questions were written by the team while reading the articles, which favours keyword search (see 7.4). The test set does not yet represent real student questions.
 
-**Graph belum dimanfaatkan penuh untuk retrieval.** Hybrid sama dengan vector pada set uji ini, karena relasi rujukan sedikit dan relasi `MENGATUR` ke `Konsep` belum dimuat (lihat 7.4).
+**The graph is not yet fully used for retrieval.** On the retrieval test set, hybrid equals vector; in the answer evaluation, the difference is a single question (s003, section 8.5). The reason is that there are still few reference relationships and the `MENGATUR` relationship to `Konsep` is not loaded yet (see 7.4).
 
-**Satuan embedding.** Satu vektor per pasal terlalu kasar untuk pasal panjang yang mengatur banyak jenjang sekaligus (Pasal 76).
+**Embedding granularity.** One vector per article is too coarse for long articles that cover several study levels at once (Article 76).
 
-**Koreksi OCR manual.** 60 pasal diketik ulang dari gambar halaman. Semua koreksi tercatat dan bisa ditinjau, tetapi pengecekannya dilakukan satu orang. Cek otomatis di bagian 6 menjamin struktur dan konsistensi, bukan kebenaran setiap kata.
+**Manual OCR corrections.** 60 articles were retyped from page images. All corrections are recorded and reviewable, but the checking was done by one person. The automatic checks in section 6 guarantee structure and consistency, not the correctness of every word.
 
-**Ketergantungan pada LLM.** Penyusunan jawaban dan penulisan query Cypher memakai LLM. Grounding sitasi bisa dicek otomatis, tetapi ketepatan isi jawaban tetap dinilai manual (bagian 8). Rule engine Z3 baru mencakup satu aturan, yaitu batas SKS di Pasal 51.
+**Dependence on the LLM.** Composing answers and writing Cypher queries use an LLM. Citation grounding can be checked automatically, but the correctness of an answer's content is still graded by hand (section 8). The Z3 rule engine covers only one rule so far, the credit limit in Article 51.
 
-### 9.2 Pengembangan berikutnya
+### 9.2 Future work
 
-1. **Konsep dan sinonim.** Ekstraksi `Konsep` dengan LLM (`kg.extract_concepts`), ditinjau manual, lalu dimuat sebagai relasi `MENGATUR`. Sinonim bahasa mahasiswa ("DO", "S1 sekaligus S2") ditambahkan sebagai properti konsep untuk menutup kesenjangan kosakata.
-2. **Embedding per ayat**, dengan hasil tetap dikelompokkan per pasal saat menyusun konteks.
-3. **Ontologi formal** di Protégé (OWL) dengan reasoner, untuk mengecek konsistensi kelas dan relasi.
-4. **Aturan Z3 tambahan** untuk aturan numerik lain: batas waktu studi (Pasal 72), evaluasi tahap persiapan (Pasal 69), dan syarat kelulusan (Pasal 76).
-5. **Peraturan turunan** (biaya, kode etik, panduan akademik), dimuat sebagai `Dokumen` baru yang dirujuk oleh pasal yang mendelegasikan.
-6. **Uji dengan pertanyaan mahasiswa sungguhan**, misalnya dari log aplikasi yang sudah dideploy.
+1. **Concepts and synonyms.** Extract `Konsep` with an LLM (`kg.extract_concepts`), review by hand, then load as `MENGATUR` relationships. Student-language synonyms ("DO", "S1 and S2 at once") are added as concept properties to close the vocabulary gap.
+2. **Clause-level embeddings**, with results still grouped per article when building the context.
+3. **A formal ontology** in Protégé (OWL) with a reasoner, to check the consistency of classes and relationships.
+4. **More Z3 rules** for other numeric rules: study time limit (Article 72), preparation-stage evaluation (Article 69), and graduation requirements (Article 76).
+5. **Derived regulations** (fees, code of ethics, academic guidelines), loaded as new `Dokumen` nodes referenced by the delegating articles.
+6. **Testing with real student questions**, for example from the logs of the deployed application.
 
 ---
 
-## 10. Reproduksi
+## 10. Reproduction
 
-Semua angka di laporan ini dihasilkan oleh script berikut (dari root repo, Neo4j menyala):
+Every number in this report is produced by the following scripts (from the repo root, with Neo4j running):
 
 ```bash
-python -m report.scripts.validate_parse       # validasi parsing + audit rujukan
+python -m report.scripts.validate_parse       # parsing validation + reference audit
 python -m report.scripts.validate_kg --idempotency
-python -m report.scripts.eval_retrieval        # tanpa LLM
-python -m report.scripts.eval_answers          # memakai LLM di .env
-python -m report.scripts.figures               # semua gambar
+python -m report.scripts.eval_retrieval        # no LLM
+python -m report.scripts.eval_answers          # uses the LLM in .env
+python -m report.scripts.eval_answers --tag haiku   # with LLM_PROVIDER=anthropic, LLM_MODEL=claude-haiku-5-5
+python -m report.scripts.figures               # all figures
 ```
